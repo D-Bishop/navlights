@@ -235,6 +235,8 @@ input[type="range"] { width: 100%; accent-color: var(--lamp); }
 .g-item .dots { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
 .g-item em { font-style: normal; color: var(--lamp); }
 .fine { font-size: 12px; color: var(--muted); margin: 16px 0 0; }
+.tip-link { font-size: 12px; color: var(--ink-2); text-decoration: none; border-bottom: 1px dotted var(--line-2); }
+.tip-link:hover, .tip-link:focus-visible { color: var(--lamp); border-bottom-color: var(--lamp); }
 
 /* ---------------------------------------------------------------- small screens */
 #modeLabel .short { display: none; }
