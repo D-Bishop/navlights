@@ -11,6 +11,8 @@
   const CAM_H = 3.0;
   const DH = Math.sqrt(2 * REFF * CAM_H); // distance to your sea horizon (~6.6 km)
   const MAXL = NW.SEA_LIMITS.NLIGHTS;
+  // How much extra the other vessel's heave is exaggerated (1 = physically true), near vs hull-down.
+  const BOB_NEAR = 1.3, BOB_FAR = 1.0;
 
   const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -217,7 +219,7 @@
       // (relative to how zoomed in we are) so every vessel visibly rises and falls.
       const pxPerM = this.H / (2 * Math.max(this.cam.tanY || 0.05, 1e-3) * v.dist);
       // (Less exaggeration out past the horizon, where the swell decides what you see.)
-      const boost = clamp(5 / (pxPerM * 0.45), 1, v.dist > DH * 0.9 ? 1.5 : 3.5);
+      const boost = clamp(5 / (pxPerM * 0.45), 1, v.dist > DH * 0.9 ? BOB_FAR : BOB_NEAR);
       for (const b of v.bodies) {
         b.cx = v.ox + F[0] * b.def.z;
         b.cz = v.oz + F[1] * b.def.z;
@@ -440,7 +442,7 @@
       const lit = clamp(moon * 0.35 + this.reveal * 0.5, 0, 1);
       const haze = Math.exp(-v.dist / 30000) * Math.exp(-3.2 * v.dist * this.fogK);
       // Moonless nights: hulls vanish into the dark, and sooner the farther away they are.
-      const dark = clamp(0.1 + 2.2 * moon, 0, 1) * Math.exp(-v.dist / (1500 + 12000 * moon));
+      const dark = clamp(0.03 + 2.4 * moon, 0, 1) * Math.exp(-v.dist / (1200 + 12000 * moon));
       const a = v.fade * 0.96 * haze * dark;
       const hullC = [lerp(3, 30, lit), lerp(5, 37, lit), lerp(8, 48, lit)];
       const sailC = [lerp(7, 95, lit), lerp(9, 104, lit), lerp(13, 118, lit)];

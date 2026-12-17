@@ -84,3 +84,9 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 - **Traffic** setting: *Realistic* weights vessels by how common they are; *Even mix* keeps the old balanced drill.
 - Ranges are tied to each vessel's rated light ranges (Rule 22) instead of fixed distances; lights dim and shrink beyond them.
 - Horizon rounds are more frequent in Mixed mode, and only used when her lights could plausibly be seen that far.
+
+## v2.1
+
+- Waves run at about half real speed, and the other vessel's bobbing is less exaggerated (none when hull-down), so boats stay near the horizon. Constants: `WAVE_SPEED` in `sea.js`, `BOB_NEAR` / `BOB_FAR` in `scene.js`.
+- Hulls are a touch darker at new moon.
+- Version label at the bottom of the settings popover (and in the browser console).

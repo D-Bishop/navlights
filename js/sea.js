@@ -14,6 +14,8 @@
   const NWAVES = 16;
   const NLIGHTS = 16;
   const TAU = Math.PI * 2;
+  // Real deep-water speed is 1.0. Lower = slower, calmer-looking sea (the binocular view magnifies motion).
+  const WAVE_SPEED = 0.55;
 
   // ---------------------------------------------------------------- waves (shared with JS for bobbing)
   function mulberry32(a) {
@@ -37,7 +39,7 @@
       const slope = 0.026 + 0.036 * f; // amplitude * k (steepness)
       waves.push({
         dx: Math.sin(dir), dz: Math.cos(dir), k, lambda, slope,
-        amp: slope / k, omega: Math.sqrt(9.81 * k), phi: rnd() * TAU,
+        amp: slope / k, omega: Math.sqrt(9.81 * k) * WAVE_SPEED, phi: rnd() * TAU,
       });
     }
     const api = {
