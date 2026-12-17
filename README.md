@@ -7,7 +7,7 @@ Navigation Rules (International / COLREGS and Inland Rules).
 ## Run it
 
 Either:
-**▶ [Play it now](https://d-bishop.github.io/navlights/)**
+- **▶ [Play it now](https://d-bishop.github.io/navlights/)**
 - **Double-click `index.html`** — it runs straight from the file, no install, or
 - `npm start` → open <http://localhost:5180> (a tiny dependency-free Node server).
 
