@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const NW = window.NW;
-  NW.VERSION = '2.1';
+  NW.VERSION = '2.2';
 
   function boot() {
     const scene = new NW.Scene(document.getElementById('sea'), document.getElementById('overlay'));
