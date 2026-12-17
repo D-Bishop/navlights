@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const NW = window.NW;
+  NW.VERSION = '2.1';
 
   function boot() {
     const scene = new NW.Scene(document.getElementById('sea'), document.getElementById('overlay'));
@@ -8,6 +9,9 @@
     resize();
     window.addEventListener('resize', resize);
     const app = new NW.App(scene);
+    const ver = document.getElementById('verHint');
+    if (ver) ver.textContent = 'Night Watch v' + NW.VERSION;
+    console.info('Night Watch v' + NW.VERSION);
 
     // Adaptive resolution for the sea shader: keep the frame rate smooth on slower GPUs.
     let last = performance.now();
