@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const NW = window.NW;
-  NW.VERSION = '2.3';
+  NW.VERSION = '2.4';
   // Google Form for feedback; leave empty to hide the "Send feedback" button in the About panel.
   NW.LINKS = { feedback: 'https://forms.gle/NVXRCZa5VhsVQuW59' };
 
@@ -12,7 +12,7 @@
     window.addEventListener('resize', resize);
     const app = new NW.App(scene);
     const ver = document.getElementById('verHint');
-    if (ver) ver.textContent = 'Night Watch v' + NW.VERSION;
+    if (ver) ver.textContent = 'v' + NW.VERSION;
     console.info('Night Watch v' + NW.VERSION);
     if (NW.LINKS.feedback) {
       const fb = document.getElementById('aboutFeedback');
