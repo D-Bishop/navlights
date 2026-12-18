@@ -1,7 +1,9 @@
 (function () {
   'use strict';
   const NW = window.NW;
-  NW.VERSION = '2.2';
+  NW.VERSION = '2.3';
+  // Paste the Google Form link between the quotes to show the "Send feedback" button in the About panel.
+  NW.LINKS = { feedback: '' };
 
   function boot() {
     const scene = new NW.Scene(document.getElementById('sea'), document.getElementById('overlay'));
@@ -12,6 +14,11 @@
     const ver = document.getElementById('verHint');
     if (ver) ver.textContent = 'Night Watch v' + NW.VERSION;
     console.info('Night Watch v' + NW.VERSION);
+    if (NW.LINKS.feedback) {
+      const fb = document.getElementById('aboutFeedback');
+      fb.href = NW.LINKS.feedback; fb.hidden = false;
+      document.getElementById('aboutFeedbackRow').hidden = false;
+    }
 
     // Adaptive resolution for the sea shader: keep the frame rate smooth on slower GPUs.
     let last = performance.now();

@@ -142,7 +142,7 @@
         rvAlso: $('rvAlso'), rvLights: $('rvLights'), diagram: $('diagram'), next: $('nextBtn'), hint: $('hint'),
         score: $('statScore'), streak: $('statStreak'), settings: $('settings'), modeBtn: $('modeBtn'),
         modeLabel: $('modeLabel'), guide: $('guide'), guideList: $('guideList'), moonRange: $('moonRange'),
-        moonHint: $('moonHint'), bestHint: $('bestHint'),
+        moonHint: $('moonHint'), bestHint: $('bestHint'), about: $('about'),
         points: $('statPoints'), ptsPop: $('ptsPop'), seaRange: $('seaRange'), seaHint: $('seaHint'),
       };
       scene.moon = this.settings.moon / 100;
@@ -407,6 +407,12 @@
       if (open) { this.toggleSettings(false); $('guideClose').focus(); }
     }
 
+    toggleAbout(force) {
+      const open = force != null ? force : this.$.about.hidden;
+      this.$.about.hidden = !open;
+      if (open) { this.toggleSettings(false); this.toggleGuide(false); $('aboutClose').focus(); }
+    }
+
     zoomBy(f) {
       this.scene.zoom = Math.max(0.5, Math.min(4, this.scene.zoom * f));
     }
@@ -441,6 +447,9 @@
         this.renderStats(false);
       });
       $('guideBtn').addEventListener('click', () => this.toggleGuide(true));
+      document.querySelectorAll('[data-open-about]').forEach((b) => b.addEventListener('click', () => this.toggleAbout(true)));
+      $('aboutClose').addEventListener('click', () => this.toggleAbout(false));
+      this.$.about.addEventListener('click', (e) => { if (e.target === this.$.about) this.toggleAbout(false); });
       $('guideClose').addEventListener('click', () => this.toggleGuide(false));
       this.$.guide.addEventListener('click', (e) => { if (e.target === this.$.guide) this.toggleGuide(false); });
       $('zoomIn').addEventListener('click', () => this.zoomBy(1.3));
@@ -456,6 +465,10 @@
 
       window.addEventListener('keydown', (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (!this.$.about.hidden) {
+          if (e.key === 'Escape') { e.preventDefault(); this.toggleAbout(false); }
+          return;
+        }
         if (!this.$.guide.hidden) {
           if (e.key === 'Escape' || e.key === 'g' || e.key === 'G') { e.preventDefault(); this.toggleGuide(false); }
           return;

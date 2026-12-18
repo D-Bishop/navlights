@@ -90,3 +90,8 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 - Waves run at about half real speed, and the other vessel's bobbing is less exaggerated (none when hull-down), so boats stay near the horizon. Constants: `WAVE_SPEED` in `sea.js`, `BOB_NEAR` / `BOB_FAR` in `scene.js`.
 - Hulls are a touch darker at new moon.
 - Version label at the bottom of the settings popover (and in the browser console).
+
+## v2.3
+- Small "About · Buy me a beer" link under the quiz card, in the settings popover and in the light-guide footer.
+- New About panel: hobby-project note, Ko-fi button and an optional "Send feedback" button.
+- The feedback button appears once a Google Form link is set in `NW.LINKS.feedback` (`js/main.js`).
