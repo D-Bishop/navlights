@@ -235,7 +235,15 @@ input[type="range"] { width: 100%; accent-color: var(--lamp); }
 .g-item .dots { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
 .g-item em { font-style: normal; color: var(--lamp); }
 .fine { font-size: 12px; color: var(--muted); margin: 16px 0 0; }
-.tip-link { font-size: 12px; color: var(--ink-2); text-decoration: none; border-bottom: 1px dotted var(--line-2); }
+.tip-link { font-size: 12px; color: var(--ink-2); text-decoration: none; border: 0; border-bottom: 1px dotted var(--line-2); background: none; padding: 0; cursor: pointer; }
+.about-link { margin-right: auto; margin-left: 4px; white-space: nowrap; }
+.modal-panel.narrow { width: min(520px, 100%); }
+.about-text { color: var(--ink-2); margin: 14px 0 0; font-size: 14px; line-height: 1.55; }
+.about-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.link-primary, .ghost-btn { display: inline-block; text-decoration: none; text-align: center; }
+.ghost-btn { border: 1px solid var(--line-2); border-radius: 11px; padding: 10px 18px; font-weight: 600; color: var(--ink); }
+.ghost-btn:hover { background: rgba(30, 42, 60, 0.75); }
+.ghost-btn[hidden] { display: none; }
 .tip-link:hover, .tip-link:focus-visible { color: var(--lamp); border-bottom-color: var(--lamp); }
 
 /* ---------------------------------------------------------------- small screens */
