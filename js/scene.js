@@ -13,6 +13,7 @@
   const MAXL = NW.SEA_LIMITS.NLIGHTS;
   // How much extra the other vessel's heave is exaggerated (1 = physically true), near vs hull-down.
   const BOB_NEAR = 1.3, BOB_FAR = 1.0;
+  const HEAVE_K = 0.1; // fraction of the modelled swell heave applied to other vessels (see updateVessel)
 
   const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -232,7 +233,10 @@
         const gS = g[0] * Fz - g[1] * Fx;
         const pitch = Math.atan(gF) * 0.7 * Math.sqrt(boost);
         const roll = Math.atan(gS) * 0.9 + b.rollAmp * this.waves.scale * Math.sin((t * Math.PI * 2) / b.rollT + b.ph);
-        b.heave += (heave * boost - b.heave) * k;
+        // The WebGL sea is a flat plane with perturbed normals (no height field), so any real heave
+        // would lift the hull off the water or sink it through it as the swell passes. The hull
+        // stays on the plane; the camera's own heave, pitch and roll still move her against the horizon.
+        b.heave += (heave * boost * HEAVE_K - b.heave) * k;
         b.pitch += (pitch - b.pitch) * k;
         b.roll += (roll - b.roll) * k;
       }
