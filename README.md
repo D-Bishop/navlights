@@ -95,3 +95,7 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 - Small "About · Buy me a beer" link under the quiz card, in the settings popover and in the light-guide footer.
 - New About panel: hobby-project note, Ko-fi button and an optional "Send feedback" button.
 - The feedback button appears once a Google Form link is set in `NW.LINKS.feedback` (`js/main.js`).
+
+## v2.4
+- Version number now sits next to the name in the top bar.
+- About panel: calmer beer button, more prominent feedback button.
