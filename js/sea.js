@@ -195,7 +195,10 @@ void main() {
     float fd = fl / vy;              // footprint along it (grazing stretch)
 
     vec2 g = vec2(0.0);
-    float varF = 0.0012, varL = 0.0012;   // capillary roughness
+    // Wind-driven slope variance (Cox-Munk style) that the modelled waves alone do not supply:
+    // it widens and breaks up the glitter path as the sea builds. Calm water keeps a tight streak.
+    float wv = 0.0012 + 0.0125 * uSea * uSea;
+    float varF = wv, varL = wv;
     for (int i = 0; i < NWAVES; i++) {
       vec4 w = uWave[i];
       float kf = dot(w.xy, fh), kl = dot(w.xy, rh);
@@ -239,6 +242,15 @@ void main() {
       glit += uLCol[i] * (p * F / (4.0 * vy * hy2 * hy2 * r2));
     }
     // Soft-clip so the glitter keeps its color and never outshines the lights themselves.
+    // In a seaway the path is a scatter of short-lived flashes from individual wave facets, not a
+    // smooth glow: modulate with speckle (mean 1) that grows with sea state and fades with range.
+    float spark = smoothstep(0.35, 1.0, uSea) * (1.0 - smoothstep(0.0, 1.0, t / 6000.0) * 0.5);
+    vec2 sc = floor(P.xz * vec2(1.6, 0.45));
+    float st = uTime * 1.3, sf = fract(st), s0 = floor(st);
+    float e0 = -log(max(hash12(sc + s0 * 17.3), 0.02));
+    float e1 = -log(max(hash12(sc + (s0 + 1.0) * 17.3), 0.02));
+    float speck = mix(e0, e1, smoothstep(0.0, 1.0, sf));
+    glit *= mix(1.0, speck, spark);
     vec3 gg = glit * uGlint;
     float gm = max(gg.r, max(gg.g, gg.b));
     col += gg / (1.0 + gm / 0.3);
