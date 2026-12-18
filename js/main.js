@@ -2,8 +2,8 @@
   'use strict';
   const NW = window.NW;
   NW.VERSION = '2.3';
-  // Paste the Google Form link between the quotes to show the "Send feedback" button in the About panel.
-  NW.LINKS = { feedback: '' };
+  // Google Form for feedback; leave empty to hide the "Send feedback" button in the About panel.
+  NW.LINKS = { feedback: 'https://forms.gle/NVXRCZa5VhsVQuW59' };
 
   function boot() {
     const scene = new NW.Scene(document.getElementById('sea'), document.getElementById('overlay'));
