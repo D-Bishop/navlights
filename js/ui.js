@@ -128,6 +128,7 @@
     if (!m) return RULES_URL;
     return RULES_URL + (m[1] === '25' ? '#Rule25' : '#rule' + m[1]);
   };
+  const ROUND_VESSELS = 10; // vessels per round; the recap follows the last one
   const pointsFor = (kind, nm) => Math.max(5, Math.round((BASE_POINTS[kind] * rangeMult(nm)) / 5) * 5);
 
   // ---------------------------------------------------------------- app
@@ -137,7 +138,9 @@
       const saved = load();
       this._gcq = [];
       this.settings = Object.assign({ rules: 'inland', level: 1, moon: 15, sea: 50, range: 'mixed', fog: 'clear', traffic: 'real' }, saved.settings);
-      this.stats = Object.assign({ answered: 0, correct: 0, streak: 0, best: 0, points: 0 }, saved.stats);
+      this.stats = Object.assign({ answered: 0, correct: 0, streak: 0, best: 0, points: 0, history: [] }, saved.stats);
+      if (!Array.isArray(this.stats.history)) this.stats.history = [];
+      this.game = { asked: 0, correct: 0, points: 0, missed: new Map() };
       this.shownPoints = this.stats.points;
       this.quiz = new NW.Quiz();
       this.quiz.setPool(this.settings.level, this.settings.rules);
@@ -152,7 +155,7 @@
         rvAlso: $('rvAlso'), rvLights: $('rvLights'), diagram: $('diagram'), next: $('nextBtn'), hint: $('hint'),
         score: $('statScore'), streak: $('statStreak'), settings: $('settings'), modeBtn: $('modeBtn'),
         modeLabel: $('modeLabel'), guide: $('guide'), guideList: $('guideList'), moonRange: $('moonRange'),
-        moonHint: $('moonHint'), bestHint: $('bestHint'), about: $('about'),
+        moonHint: $('moonHint'), bestHint: $('bestHint'), about: $('about'), recap: $('recap'),
         points: $('statPoints'), ptsPop: $('ptsPop'), seaRange: $('seaRange'), seaHint: $('seaHint'),
       };
       scene.moon = this.settings.moon / 100;
@@ -207,7 +210,7 @@
       const q = this.round.questions[this.qi];
       const n = this.round.questions.length;
       this.answered = false;
-      this.$.qCount.textContent = `Vessel ${this.vesselCount}`;
+      this.$.qCount.textContent = `Vessel ${this.vesselCount} of ${ROUND_VESSELS}`;
       this.$.qStep.textContent = `Question ${this.qi + 1} of ${n}`;
       this.$.prompt.textContent = q.prompt;
       this.$.options.replaceChildren(...q.options.map((text, i) => {
@@ -235,6 +238,11 @@
       const pts = ok ? pointsFor(q.kind, nm) : 0;
       this.dismissHint();
       this.track(q, ok, nm);
+      this.game.asked++;
+      if (ok) { this.game.correct++; this.game.points += pts; } else {
+        const key = this.round.cfg.title, m = this.game.missed.get(key) || { n: 0, rule: this.round.cfg.rule };
+        m.n++; this.game.missed.set(key, m);
+      }
       s.answered++;
       if (ok) { s.correct++; s.streak++; s.best = Math.max(s.best, s.streak); s.points += pts; } else s.streak = 0;
       this.persist();
@@ -265,7 +273,7 @@
       this.$.hint.hidden = true;
 
       if (last) this.showReveal();
-      this.$.next.textContent = last ? 'Next vessel →' : 'Next question →';
+      this.$.next.textContent = last ? (this.vesselCount >= ROUND_VESSELS ? 'See results →' : 'Next vessel →') : 'Next question →';
       this.$.next.hidden = false;
       this.$.next.focus({ preventScroll: true });
       // Bring the verdict (and the reveal under it) into view inside the card.
@@ -277,9 +285,63 @@
       if (this.qi < this.round.questions.length - 1) {
         this.qi++;
         this.renderQuestion();
+      } else if (this.vesselCount >= ROUND_VESSELS) {
+        this.showRecap();
       } else {
         this.nextRound();
       }
+    }
+
+    // ------------------------------------------------------------ recap
+    showRecap() {
+      const g = this.game, h = this.stats.history;
+      const pct = g.asked ? Math.round((100 * g.correct) / g.asked) : 0;
+      const prev = h.slice(-10);
+      h.push({ pct, correct: g.correct, asked: g.asked, points: g.points });
+      if (h.length > 30) h.splice(0, h.length - 30);
+      this.persist();
+      $('recapBig').textContent = `${g.correct}/${g.asked}`;
+      $('recapPct').textContent = `${pct}% correct`;
+      $('recapPoints').textContent = `${g.points.toLocaleString()} points this round · best streak ${this.stats.best}`;
+      const avgPrev = prev.length ? Math.round(prev.reduce((a, r) => a + r.pct, 0) / prev.length) : null;
+      const best = Math.max(...h.map((r) => r.pct));
+      let trend;
+      if (avgPrev === null) trend = 'First round done. Play another and your progress shows up here.';
+      else {
+        const d = pct - avgPrev;
+        trend = `${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)} vs your average of ${avgPrev}% over your last ${prev.length} round${prev.length > 1 ? 's' : ''}. Best so far: ${best}%.`;
+      }
+      $('recapTrend').textContent = trend;
+      const bars = $('recapBars');
+      bars.hidden = h.length < 2;
+      if (!bars.hidden) {
+        const last = h.slice(-12), bw = 300 / 12;
+        bars.innerHTML = last.map((r, i) => {
+          const hh = Math.max(2, (r.pct / 100) * 50), x = (12 - last.length + i) * bw + 3;
+          return `<rect x="${x.toFixed(1)}" y="${(52 - hh).toFixed(1)}" width="${(bw - 6).toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${i === last.length - 1 ? '#f3bd6a' : '#4a5a74'}"/>`;
+        }).join('');
+      }
+      const miss = [...g.missed.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 4);
+      $('recapMissWrap').hidden = !miss.length;
+      $('recapMiss').replaceChildren(...miss.map(([title, m]) => {
+        const li = el('li', null, title + (m.n > 1 ? ` ×${m.n}` : '') + ' ');
+        const a = el('a', 'rule-chip rule-link', m.rule);
+        a.href = ruleUrl(m.rule); a.target = '_blank'; a.rel = 'noopener noreferrer';
+        li.append(a);
+        return li;
+      }));
+      $('recapBeer').hidden = pct < 70;
+      try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: `round/done-${Math.floor(pct / 10) * 10}`, title: 'round done', event: true }); } catch (e) { /* ignore */ }
+      this.toggleSettings(false);
+      this.$.recap.hidden = false;
+      $('recapAgain').focus();
+    }
+
+    playAgain() {
+      this.$.recap.hidden = true;
+      this.game = { asked: 0, correct: 0, points: 0, missed: new Map() };
+      this.vesselCount = 0;
+      this.nextRound();
     }
 
     showReveal() {
@@ -516,11 +578,13 @@
       });
       this.$.seaRange.addEventListener('change', () => this.persist());
       $('resetBtn').addEventListener('click', () => {
-        this.stats = { answered: 0, correct: 0, streak: 0, best: 0, points: 0 };
+        this.stats = { answered: 0, correct: 0, streak: 0, best: 0, points: 0, history: [] };
+        this.game = { asked: 0, correct: 0, points: 0, missed: new Map() };
         this.persist();
         this.renderStats(false);
       });
       $('guideBtn').addEventListener('click', () => this.toggleGuide(true));
+      $('recapAgain').addEventListener('click', () => this.playAgain());
       document.querySelectorAll('[data-open-about]').forEach((b) => b.addEventListener('click', () => this.toggleAbout(true)));
       $('aboutClose').addEventListener('click', () => this.toggleAbout(false));
       this.$.about.addEventListener('click', (e) => { if (e.target === this.$.about) this.toggleAbout(false); });
@@ -541,6 +605,10 @@
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         if (!this.$.about.hidden) {
           if (e.key === 'Escape') { e.preventDefault(); this.toggleAbout(false); }
+          return;
+        }
+        if (!this.$.recap.hidden) {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { if (e.target && e.target.tagName === 'A') return; e.preventDefault(); this.playAgain(); }
           return;
         }
         if (!this.$.guide.hidden) {

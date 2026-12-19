@@ -157,6 +157,24 @@
     </div>
   </div>
 
+  <div class="modal" id="recap" role="dialog" aria-modal="true" aria-labelledby="recapTitle" hidden>
+    <div class="modal-panel narrow">
+      <div class="modal-head">
+        <h2 id="recapTitle">Round complete</h2>
+      </div>
+      <div class="recap-score"><b id="recapBig"></b><span id="recapPct"></span></div>
+      <p class="recap-line" id="recapPoints"></p>
+      <p class="recap-line" id="recapTrend"></p>
+      <svg class="recap-bars" id="recapBars" viewBox="0 0 300 54" preserveAspectRatio="none" aria-label="Accuracy in your recent rounds" hidden></svg>
+      <div id="recapMissWrap" hidden>
+        <h3 class="recap-h">Worth another look</h3>
+        <ul class="recap-miss" id="recapMiss"></ul>
+      </div>
+      <p class="recap-line" id="recapBeer" hidden>Enjoying it? <button type="button" class="tip-link" data-open-about>About · Buy me a beer</button></p>
+      <div class="about-actions"><button type="button" class="primary" id="recapAgain">Play another round</button></div>
+    </div>
+  </div>
+
   <div class="modal" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden>
     <div class="modal-panel narrow">
       <div class="modal-head">
