@@ -153,7 +153,7 @@
       }
       // Range scales with how far her weakest visible light carries (Rule 22), not a fixed number.
       const rated = V.weakestRangeM(cfg, beta);
-      const dist = Number.isFinite(rated) ? Math.max(400, rated * (0.6 + 0.8 * Math.random())) : cfg.dist[0];
+      const dist = Number.isFinite(rated) ? Math.max(400, rated * (0.7 + 1.1 * Math.random())) : cfg.dist[0];
       const questions = [this.idQuestion(cfg, beta, others)];
       if (cfg.making) questions.push(this.headingQuestion(cfg, beta));
       if (cfg.extra) questions.push(this.extraQuestion(cfg));

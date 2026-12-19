@@ -15,7 +15,10 @@
   const NLIGHTS = 16;
   const TAU = Math.PI * 2;
   // Real deep-water speed is 1.0. Lower = slower, calmer-looking sea (the binocular view magnifies motion).
-  const WAVE_SPEED = 0.55;
+  // Wave time runs slower than deep-water physics suggests (the scene reads better that way), and slower
+  // again as the sea builds, where bigger swell means more movement on screen: 0.45 in a glassy calm,
+  // 0.38 at a moderate sea, 0.28 in a heavy one.
+  const waveSpeed = (sc) => (sc <= 1 ? 0.45 - 0.0778 * (sc - 0.1) : Math.max(0.2, 0.38 - 0.1 * (sc - 1)));
 
   // ---------------------------------------------------------------- waves (shared with JS for bobbing)
   function mulberry32(a) {
@@ -39,29 +42,32 @@
       const slope = 0.026 + 0.036 * f; // amplitude * k (steepness)
       waves.push({
         dx: Math.sin(dir), dz: Math.cos(dir), k, lambda, slope,
-        amp: slope / k, omega: Math.sqrt(9.81 * k) * WAVE_SPEED, phi: rnd() * TAU,
+        amp: slope / k, omega: Math.sqrt(9.81 * k), phi: rnd() * TAU,
       });
     }
     const api = {
       list: waves,
-      scale: 1, // sea state: 0.1 = glassy calm, 1 = moderate, 2 = rough
+      speed: waveSpeed(1),
+      _scale: 1,
+      get scale() { return this._scale; }, // sea state: 0.1 = glassy calm, 1 = moderate, 2 = rough
+      set scale(v) { this._scale = v; this.speed = waveSpeed(v); },
       height(x, z, t, minLambda = 0) {
         let h = 0;
-        for (const w of waves) if (w.lambda >= minLambda) h += w.amp * Math.sin(w.k * (w.dx * x + w.dz * z) + w.phi - w.omega * t);
+        for (const w of waves) if (w.lambda >= minLambda) h += w.amp * Math.sin(w.k * (w.dx * x + w.dz * z) + w.phi - w.omega * api.speed * t);
         return h * api.scale;
       },
       grad(x, z, t, minLambda = 0) {
         let gx = 0, gz = 0;
         for (const w of waves) {
           if (w.lambda < minLambda) continue;
-          const c = w.slope * Math.cos(w.k * (w.dx * x + w.dz * z) + w.phi - w.omega * t);
+          const c = w.slope * Math.cos(w.k * (w.dx * x + w.dz * z) + w.phi - w.omega * api.speed * t);
           gx += c * w.dx; gz += c * w.dz;
         }
         return [gx * api.scale, gz * api.scale];
       },
       phases(t, out) {
         for (let i = 0; i < waves.length; i++) {
-          let p = (waves[i].phi - waves[i].omega * t) % TAU;
+          let p = (waves[i].phi - waves[i].omega * api.speed * t) % TAU;
           if (p < 0) p += TAU;
           out[i] = p;
         }
