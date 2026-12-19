@@ -27,6 +27,7 @@
         <div class="stat"><b id="statStreak">0</b><span>streak</span></div>
       </div>
       <button class="chip-btn" id="modeBtn" aria-haspopup="dialog" aria-controls="settings">
+        <svg class="gear" viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M10 6.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm7.2 4.4v-2l-1.9-.6a5.6 5.6 0 0 0-.5-1.2l.9-1.8-1.4-1.4-1.8.9c-.4-.2-.8-.4-1.2-.5L10.7 2.5h-2l-.6 1.9c-.4.1-.8.3-1.2.5l-1.8-.9-1.4 1.4.9 1.8c-.2.4-.4.8-.5 1.2l-1.9.6v2l1.9.6c.1.4.3.8.5 1.2l-.9 1.8 1.4 1.4 1.8-.9c.4.2.8.4 1.2.5l.6 1.9h2l.6-1.9c.4-.1.8-.3 1.2-.5l1.8.9 1.4-1.4-.9-1.8c.2-.4.4-.8.5-1.2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
         <span id="modeLabel">Inland · Basics</span>
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
@@ -35,6 +36,8 @@
       </button>
     </div>
   </header>
+
+  <div class="hint-bubble" id="settingsHint" role="status" hidden>Adjust the rules, fog, moon and sea here<button type="button" id="settingsHintClose" aria-label="Dismiss">✕</button></div>
 
   <div class="popover" id="settings" role="dialog" aria-label="Settings" hidden>
     <div class="field">
@@ -114,7 +117,7 @@
       <div class="reveal-text">
         <div class="reveal-head">
           <h3 id="rvTitle"></h3>
-          <span class="rule-chip" id="rvRule"></span>
+          <a class="rule-chip rule-link" id="rvRule" target="_blank" rel="noopener noreferrer"></a>
         </div>
         <p id="rvShows"></p>
         <p class="tip" id="rvTip" hidden></p>

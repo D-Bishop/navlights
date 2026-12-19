@@ -95,6 +95,15 @@ body.no-webgl .nogl {
   100% { opacity: 0; transform: translateY(-6px); }
 }
 .verdict .pts { margin-left: 8px; font: 600 13px var(--mono); color: var(--lamp); }
+.verdict .pts-calc { margin-left: 6px; font: 400 12px var(--mono); color: var(--muted); }
+.rule-link { text-decoration: none; cursor: pointer; }
+.rule-link:hover, .rule-link:focus-visible { background: rgba(255, 210, 138, 0.2); border-color: rgba(255, 210, 138, 0.5); }
+.chip-btn .gear { flex: none; opacity: 0.85; }
+.hint-bubble { position: fixed; z-index: 30; max-width: min(260px, calc(100vw - 24px)); padding: 9px 30px 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.35; color: var(--ink); background: rgba(24, 32, 46, 0.96); border: 1px solid rgba(255, 210, 138, 0.45); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); animation: hintIn 0.4s ease-out; }
+.hint-bubble[hidden] { display: none; }
+.hint-bubble::before { content: ''; position: absolute; top: -6px; right: calc(var(--arrow, 40px) - 6px); width: 10px; height: 10px; transform: rotate(45deg); background: rgba(24, 32, 46, 0.96); border-left: 1px solid rgba(255, 210, 138, 0.45); border-top: 1px solid rgba(255, 210, 138, 0.45); }
+.hint-bubble button { position: absolute; top: 5px; right: 6px; border: 0; background: none; color: var(--muted); font-size: 12px; cursor: pointer; padding: 3px 5px; }
+@keyframes hintIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes bump { 30% { transform: scale(1.25); color: var(--lamp); } }
 
 .chip-btn, .icon-btn, .text-btn {
