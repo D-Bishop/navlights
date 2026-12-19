@@ -119,6 +119,15 @@
 
   // Meteorological visibility for each fog setting (meters).
   const FOG_VIS = { clear: Infinity, haze: 9000, fog: 2500, thick: 900 };
+  // Link a rule label ("Rule 24(a), 24(e)", "Inland Rule 24(c)") to its place on the USCG amalgamated rules page.
+  // Anchor ids on that page are case-sensitive: #Rule25 has a capital R, the rest are lower case.
+  const RULES_URL = 'https://navcen.uscg.gov/navigation-rules-amalgamated';
+  const ruleUrl = (label) => {
+    if (/Annex V/i.test(label)) return RULES_URL + '#Annex5';
+    const m = /Rule\s+(\d+)/.exec(label);
+    if (!m) return RULES_URL;
+    return RULES_URL + (m[1] === '25' ? '#Rule25' : '#rule' + m[1]);
+  };
   const pointsFor = (kind, nm) => Math.max(5, Math.round((BASE_POINTS[kind] * rangeMult(nm)) / 5) * 5);
 
   // ---------------------------------------------------------------- app
@@ -126,7 +135,7 @@
     constructor(scene) {
       this.scene = scene;
       const saved = load();
-      this.settings = Object.assign({ rules: 'inland', level: 1, moon: 30, sea: 50, range: 'mixed', fog: 'clear', traffic: 'real' }, saved.settings);
+      this.settings = Object.assign({ rules: 'inland', level: 1, moon: 15, sea: 50, range: 'mixed', fog: 'clear', traffic: 'real' }, saved.settings);
       this.stats = Object.assign({ answered: 0, correct: 0, streak: 0, best: 0, points: 0 }, saved.stats);
       this.shownPoints = this.stats.points;
       this.quiz = new NW.Quiz();
@@ -223,6 +232,7 @@
       const s = this.stats;
       const nm = this.scene.rangeNm();
       const pts = ok ? pointsFor(q.kind, nm) : 0;
+      this.dismissHint();
       s.answered++;
       if (ok) { s.correct++; s.streak++; s.best = Math.max(s.best, s.streak); s.points += pts; } else s.streak = 0;
       this.persist();
@@ -242,7 +252,10 @@
       const last = this.qi === this.round.questions.length - 1;
       this.$.verdict.className = 'verdict ' + (ok ? 'ok' : 'bad');
       this.$.verdict.textContent = ok ? 'Correct.' : `Not quite — the answer is “${q.options[q.correct]}.”`;
-      if (ok) this.$.verdict.append(el('span', 'pts', `+${pts} · ${BASE_POINTS[q.kind]} × ${rangeMult(nm).toFixed(2)} for ${nm.toFixed(2)} nm`));
+      if (ok) {
+        this.$.verdict.append(el('span', 'pts', `+${pts} points`));
+        this.$.verdict.append(el('span', 'pts-calc', `(${BASE_POINTS[q.kind]} × ${rangeMult(nm).toFixed(2)} for ${nm.toFixed(2)} nm)`));
+      }
       const why = q.kind === 'id' && last ? '' : q.explain;
       this.$.why.textContent = why;
       this.$.why.hidden = !why;
@@ -272,6 +285,8 @@
       this.scene.revealTarget = 1;
       this.$.rvTitle.textContent = cfg.title;
       this.$.rvRule.textContent = cfg.rule;
+      this.$.rvRule.href = ruleUrl(cfg.rule);
+      this.$.rvRule.title = 'Read this rule at navcen.uscg.gov';
       this.$.rvShows.textContent = cfg.shows;
       const tips = [];
       if (cfg.mnemonic) tips.push(`“${cfg.mnemonic}”`);
@@ -378,7 +393,8 @@
         for (const c of all.filter((x) => x.answer === a)) {
           const card = el('div', 'g-item');
           card.append(el('h4', null, c.title));
-          const chip = el('span', 'rule-chip', c.rule + (c.level > this.settings.level ? ' · not in your deck' : ''));
+          const chip = el('a', 'rule-chip rule-link', c.rule + (c.level > this.settings.level ? ' · not in your deck' : ''));
+          chip.href = ruleUrl(c.rule); chip.target = '_blank'; chip.rel = 'noopener noreferrer';
           card.append(chip);
           card.append(el('p', null, c.shows));
           if (c.mnemonic) { const p = el('p'); p.append(el('em', null, `“${c.mnemonic}”`)); card.append(p); }
@@ -395,8 +411,31 @@
       this.$.guideList.replaceChildren(...cards);
     }
 
+    // One-time pointer at the settings chip for first-time visitors (shown at most twice).
+    showHintOnce() {
+      let n = 0;
+      try { n = +localStorage.getItem('nightwatch.hint') || 0; } catch (e) { /* storage blocked */ }
+      if (n >= 2 && !/[?&]hint=1/.test(location.search)) return;
+      try { localStorage.setItem('nightwatch.hint', String(n + 1)); } catch (e) { /* ignore */ }
+      this._hintTimer = setTimeout(() => {
+        const hint = $('settingsHint'), r = this.$.modeBtn.getBoundingClientRect();
+        hint.style.top = Math.round(r.bottom + 12) + 'px';
+        hint.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
+        hint.style.setProperty('--arrow', Math.round(r.width / 2) + 'px');
+        hint.hidden = false;
+        this._hintOff = setTimeout(() => this.dismissHint(), 14000);
+      }, 2500);
+    }
+
+    dismissHint() {
+      clearTimeout(this._hintTimer); clearTimeout(this._hintOff);
+      const hint = $('settingsHint');
+      if (hint && !hint.hidden) { hint.hidden = true; try { localStorage.setItem('nightwatch.hint', '2'); } catch (e) { /* ignore */ } }
+    }
+
     toggleSettings(force) {
       const open = force != null ? force : this.$.settings.hidden;
+      if (open) this.dismissHint();
       this.$.settings.hidden = !open;
       this.$.modeBtn.setAttribute('aria-expanded', String(open));
     }
@@ -420,6 +459,8 @@
     bind() {
       this.$.next.addEventListener('click', () => this.next());
       this.$.modeBtn.addEventListener('click', (e) => { e.stopPropagation(); this.toggleSettings(); });
+      $('settingsHintClose').addEventListener('click', () => this.dismissHint());
+      this.showHintOnce();
       document.addEventListener('click', (e) => {
         if (!this.$.settings.hidden && !this.$.settings.contains(e.target)) this.toggleSettings(false);
       });

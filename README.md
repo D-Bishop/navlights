@@ -99,3 +99,9 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 ## v2.4
 - Version number now sits next to the name in the top bar.
 - About panel: calmer beer button, more prominent feedback button.
+
+## v2.5
+- New-visitor defaults: moonlight 15%, sea 50%.
+- Gear icon on the settings chip and a one-time pointer for first-time visitors (`?hint=1` shows it again).
+- Correct answers show a bright "+N points" with the calculation dimmed in parentheses.
+- Rule labels link to the matching rule on the USCG amalgamated rules page.
