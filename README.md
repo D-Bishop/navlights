@@ -109,3 +109,7 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 
 ## v2.5.1
 - Analytics events are sent one at a time (about 1.2 s apart) to stay under GoatCounter's rate limit; added a favicon.
+
+## v2.6
+- Rounds of 10 vessels end with a recap: accuracy over that round, points, comparison with your recent average, a small bar history, and the vessels you missed (each rule links to the USCG page).
+- "Vessel N of 10" counter; the last Next button reads "See results".

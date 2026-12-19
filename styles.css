@@ -248,6 +248,14 @@ input[type="range"] { width: 100%; accent-color: var(--lamp); }
 .tip-link { font-size: 12px; color: var(--ink-2); text-decoration: none; border: 0; border-bottom: 1px dotted var(--line-2); background: none; padding: 0; cursor: pointer; }
 .about-link { margin-right: auto; margin-left: 4px; white-space: nowrap; }
 .modal-panel.narrow { width: min(520px, 100%); }
+.recap-score { display: flex; align-items: baseline; gap: 12px; margin-top: 14px; }
+.recap-score b { font: 600 40px/1 var(--mono); color: var(--lamp); }
+.recap-score span { font-size: 15px; color: var(--ink-2); }
+.recap-line { color: var(--ink-2); font-size: 14px; line-height: 1.5; margin: 8px 0 0; }
+.recap-bars { display: block; width: 100%; height: 54px; margin-top: 10px; }
+.recap-h { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px; font-weight: 600; }
+.recap-miss { list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--ink); }
+.recap-miss li { padding: 4px 0; }
 .about-text { color: var(--ink-2); margin: 14px 0 0; font-size: 14px; line-height: 1.55; }
 .about-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .link-primary, .ghost-btn { display: inline-block; text-decoration: none; text-align: center; }
