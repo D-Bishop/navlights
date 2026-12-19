@@ -383,7 +383,8 @@
 
     updateMeta() {
       const nm = this.scene.rangeNm();
-      this.$.qRange.textContent = nm ? `${nm.toFixed(2)} nm · ×${rangeMult(nm).toFixed(2)} points` : '';
+      const q = this.round && this.round.questions[this.qi];
+      this.$.qRange.textContent = nm ? `${nm.toFixed(2)} nm` + (q ? ` · worth ${pointsFor(q.kind, nm)} points` : '') : '';
     }
 
     tick(dt) {
@@ -548,7 +549,7 @@
     }
 
     zoomBy(f) {
-      this.scene.zoom = Math.max(0.5, Math.min(4, this.scene.zoom * f));
+      this.scene.zoom = Math.max(0.35, Math.min(3, this.scene.zoom * f));
     }
 
     bind() {

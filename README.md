@@ -113,3 +113,8 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 ## v2.6
 - Rounds of 10 vessels end with a recap: accuracy over that round, points, comparison with your recent average, a small bar history, and the vessels you missed (each rule links to the USCG page).
 - "Vessel N of 10" counter; the last Next button reads "See results".
+
+## v2.6.1
+- Start with a wider view (zoom 0.5x); +/- now range 0.35x to 3x.
+- Question card shows "2.60 nm · worth 360 points" instead of the multiplier.
+- Horizon distance button renamed Far; Far in fog or haze puts her at the edge of visibility.
