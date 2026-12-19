@@ -135,6 +135,7 @@
     constructor(scene) {
       this.scene = scene;
       const saved = load();
+      this._gcq = [];
       this.settings = Object.assign({ rules: 'inland', level: 1, moon: 15, sea: 50, range: 'mixed', fog: 'clear', traffic: 'real' }, saved.settings);
       this.stats = Object.assign({ answered: 0, correct: 0, streak: 0, best: 0, points: 0 }, saved.stats);
       this.shownPoints = this.stats.points;
@@ -415,6 +416,14 @@
     // Anonymous, cookie-free GoatCounter events (a no-op if the script is blocked or not loaded):
     //   ans/<kind>/<vessel>/<ok|miss>   which rules trip people up
     //   ctx/...                         whether conditions make it harder
+    drainTrack() {
+      if (this._gcBusy || !this._gcq.length) return;
+      this._gcBusy = true;
+      const path = this._gcq.shift();
+      try { window.goatcounter.count({ path, title: path, event: true }); } catch (e) { /* ignore */ }
+      setTimeout(() => { this._gcBusy = false; this.drainTrack(); }, 1200);
+    }
+
     track(q, ok, nm) {
       try {
         const gc = window.goatcounter;
@@ -425,7 +434,8 @@
         const nmB = nm < 1 ? 'lt1' : nm < 3 ? '1to3' : nm < 6 ? '3to6' : '6plus';
         const seaB = st.sea < 25 ? 'calm' : st.sea < 65 ? 'moderate' : 'rough';
         const moonB = st.moon < 10 ? 'new' : st.moon < 40 ? 'dim' : st.moon < 75 ? 'half' : 'bright';
-        const ev = (path) => gc.count({ path, title: path, event: true });
+        // GoatCounter rate-limits bursts (HTTP 429), so events go out one at a time, about 1.2 s apart.
+        const ev = (path) => { if (this._gcq.length < 30) this._gcq.push(path); this.drainTrack(); };
         ev(`ans/${q.kind}/${slug(this.round.cfg.title)}/${r}`);
         ev(`ctx/fog-${st.fog}/${r}`);
         ev(`ctx/dist-${nmB}/${r}`);
