@@ -106,3 +106,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 - Correct answers show a bright "+N points" with the calculation dimmed in parentheses.
 - Rule labels link to the matching rule on the USCG amalgamated rules page.
 - Anonymous GoatCounter counts: visits, plus an event per answer (vessel, right or wrong, fog, distance band, sea and moon band, rules and deck).
+
+## v2.5.1
+- Analytics events are sent one at a time (about 1.2 s apart) to stay under GoatCounter's rate limit; added a favicon.
