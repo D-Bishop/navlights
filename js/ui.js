@@ -233,6 +233,7 @@
       const nm = this.scene.rangeNm();
       const pts = ok ? pointsFor(q.kind, nm) : 0;
       this.dismissHint();
+      this.track(q, ok, nm);
       s.answered++;
       if (ok) { s.correct++; s.streak++; s.best = Math.max(s.best, s.streak); s.points += pts; } else s.streak = 0;
       this.persist();
@@ -409,6 +410,28 @@
         }
       }
       this.$.guideList.replaceChildren(...cards);
+    }
+
+    // Anonymous, cookie-free GoatCounter events (a no-op if the script is blocked or not loaded):
+    //   ans/<kind>/<vessel>/<ok|miss>   which rules trip people up
+    //   ctx/...                         whether conditions make it harder
+    track(q, ok, nm) {
+      try {
+        const gc = window.goatcounter;
+        if (!gc || !gc.count) return;
+        const r = ok ? 'ok' : 'miss';
+        const slug = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const st = this.settings;
+        const nmB = nm < 1 ? 'lt1' : nm < 3 ? '1to3' : nm < 6 ? '3to6' : '6plus';
+        const seaB = st.sea < 25 ? 'calm' : st.sea < 65 ? 'moderate' : 'rough';
+        const moonB = st.moon < 10 ? 'new' : st.moon < 40 ? 'dim' : st.moon < 75 ? 'half' : 'bright';
+        const ev = (path) => gc.count({ path, title: path, event: true });
+        ev(`ans/${q.kind}/${slug(this.round.cfg.title)}/${r}`);
+        ev(`ctx/fog-${st.fog}/${r}`);
+        ev(`ctx/dist-${nmB}/${r}`);
+        ev(`ctx/sea-${seaB}_moon-${moonB}/${r}`);
+        ev(`ctx/${st.rules}-level${st.level}/${r}`);
+      } catch (e) { /* analytics must never break the game */ }
     }
 
     // One-time pointer at the settings chip for first-time visitors (shown at most twice).
