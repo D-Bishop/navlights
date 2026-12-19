@@ -14,6 +14,8 @@
   // How much extra the other vessel's heave is exaggerated (1 = physically true), near vs hull-down.
   const BOB_NEAR = 1.3, BOB_FAR = 1.0;
   const HEAVE_K = 0.1; // fraction of the modelled swell heave applied to other vessels (see updateVessel)
+  // From a light swell up, the glitter is weaker still: a third less by a moderate sea (scale 1) and beyond.
+  const seaGlintDamp = (sc) => { const t = clamp((sc - 0.3) / 0.7, 0, 1); return 1 - 0.35 * t * t * (3 - 2 * t); };
 
   const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -212,7 +214,7 @@
         // Stop drifting once the range gets silly (if someone leaves it running for ages).
         const d = Math.hypot(v.ox + F[0] * v.centerZ, v.oz + F[1] * v.centerZ);
         const toward = (v.ox * F[0] + v.oz * F[1]) < 0;
-        const ok = toward ? d > 320 : d < 3600;
+        const ok = toward ? d > 700 : d < 3600;
         if (ok) { v.ox += F[0] * v.speed * dt; v.oz += F[1] * v.speed * dt; }
       }
       const k = 1 - Math.exp(-dt / 0.5);
@@ -413,7 +415,7 @@
           cam: this.cam, tanX: this.cam.tanX, tanY: this.cam.tanY, time: this.time,
           moon, dip: Math.sqrt((2 * this.cam.pos[1]) / REFF),
           lightPos: this.lightPos, lightCol: this.lightCol, lightCount: n,
-          glint: 5 * clamp(1.25 - 0.9 * this.waves.scale, 0.08, 1), exposure: 1.0, fog: this.fogK,
+          glint: 5 * clamp(1.25 - 0.9 * this.waves.scale, 0.08, 1) * seaGlintDamp(this.waves.scale), exposure: 1.0, fog: this.fogK,
         });
       }
 
