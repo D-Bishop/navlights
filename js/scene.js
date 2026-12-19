@@ -95,7 +95,7 @@
         document.body.classList.add('no-webgl');
       }
       this.time = 0;
-      this.zoom = 1;
+      this.zoom = 0.5; // starts wide, like the unaided eye; +/- are the binoculars
       this.moon = 0.3;
       this.reveal = 0;
       this.revealTarget = 0;
