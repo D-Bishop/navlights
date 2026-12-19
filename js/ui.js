@@ -202,6 +202,12 @@
         const dh = mode === 'horizon' ? Math.min(d, dmax) : d;
         if (dh <= vis * 1.4 && dh <= dmax && dh >= DH * 0.9) { round.dist = dh; round.horizon = true; }
       }
+      // Horizon asked for but fog or haze hides it: put her at the far edge of what you can see
+      // (not a random nearer spot), so Horizon always means "as far out as the air allows".
+      if (mode === 'horizon' && !round.horizon && Number.isFinite(vis)) {
+        const reach = NW.Vessels.weakestRangeM(round.cfg, round.beta) * NW.Vessels.RANGE_REACH;
+        round.dist = Math.max(350, Math.min(vis * 0.85, reach));
+      }
       if (mode === 'near' && !round.horizon) round.dist = Math.min(round.dist, 2200);
       if (!round.horizon && Number.isFinite(vis)) round.dist = Math.min(round.dist, Math.max(350, vis * 0.85));
     }

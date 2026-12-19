@@ -25,7 +25,7 @@ picks the deck (Basics → + Working vessels → Everything), sets the moonlight
 state (glassy calm → heavy; controls the waves and how much everything bobs), and resets
 your score. Score and settings are saved in your browser.
 
-**Distance:** *Near* keeps vessels within ~1.2 nm. *Horizon* puts them hull-down past your
+**Distance:** *Near* keeps vessels within ~1.2 nm. *Far* puts them hull-down past your
 horizon (eye 3 m up, horizon ≈ 3.6 nm): the earth's curve hides the hull and the swell
 swallows the lowest lights now and then — a sidelight may blink out while she rolls.
 *Mixed* (default) does that about a third of the time.
