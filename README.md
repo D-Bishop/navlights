@@ -118,3 +118,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 - Start with a wider view (zoom 0.5x); +/- now range 0.35x to 3x.
 - Question card shows "2.60 nm · worth 360 points" instead of the multiplier.
 - Horizon distance button renamed Far; Far in fog or haze puts her at the edge of visibility.
+
+## v2.6.2
+- "Enjoying it? Buy me a beer" now links straight to Ko-fi, in the accent colour with an underline so it reads as a link; About is a separate small link.

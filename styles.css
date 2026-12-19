@@ -264,6 +264,9 @@ input[type="range"] { width: 100%; accent-color: var(--lamp); }
 #aboutKofi { background: rgba(243, 189, 106, 0.12); border: 1px solid rgba(243, 189, 106, 0.4); color: #ecd3a4; box-shadow: none; }
 #aboutKofi:hover { background: rgba(243, 189, 106, 0.22); filter: none; }
 .ghost-btn[hidden] { display: none; }
+.beer-link { color: var(--lamp); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--lamp) 45%, transparent); }
+.beer-link:hover, .beer-link:focus-visible { text-decoration-color: var(--lamp); }
+.recap-sep { color: var(--ink-3, var(--ink-2)); margin: 0 2px; }
 .tip-link:hover, .tip-link:focus-visible { color: var(--lamp); border-bottom-color: var(--lamp); }
 
 /* ---------------------------------------------------------------- small screens */
