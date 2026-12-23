@@ -1,0 +1,153 @@
+/* Night Watch checks. Run: cd tests && npm install && npx playwright install chromium && npm test */
+const assert = require('assert');
+const { launch, open } = require('./lib');
+
+const tests = [];
+const test = (name, opts, fn) => tests.push({ name, opts, fn });
+
+// Plays one whole round in the page. `right(vessel, question)` decides each answer.
+const playRound = (page, mode) => page.evaluate((mode) => {
+  const a = window.__nightwatch.app;
+  let expected = 0, asked = 0, correct = 0;
+  const base = { id: 100, heading: 50, extra: 50 };
+  for (let guard = 0; a.$.recap.hidden && guard < 100; guard++) {
+    const q = a.round.questions[a.qi];
+    const ok = mode === 'perfect' || (mode === 'mostly wrong' && a.vesselCount > 8);
+    const nm = a.scene.rangeNm();
+    asked++;
+    if (ok) { correct++; expected += Math.round((base[q.kind] * (1 + Math.min(nm, 6))) / 5) * 5; }
+    a.answer(ok ? q.correct : (q.correct + 1) % q.options.length);
+    a.next();
+  }
+  return { expected, asked, correct, points: a.game.points, vessels: a.vesselCount };
+}, mode);
+
+test('starts cleanly, with WebGL and the new-visitor defaults', {}, async (page) => {
+  const s = await page.evaluate(() => {
+    const { app, scene } = window.__nightwatch;
+    return { webgl: !!scene.sea, zoom: scene.zoom, ...app.settings };
+  });
+  assert.strictEqual(s.webgl, true, 'WebGL sea did not start');
+  assert.deepStrictEqual([s.moon, s.sea, s.range, s.fog, s.zoom], [15, 50, 'mixed', 'clear', 0.5]);
+});
+
+test('perfect round: score, recap, saved history, play again', {}, async (page) => {
+  const r = await playRound(page, 'perfect');
+  assert.strictEqual(r.vessels, 10);
+  assert.strictEqual(r.points, r.expected, 'points do not match base x (1 + nm, capped at 6)');
+  assert.strictEqual(await page.textContent('#recapBig'), `${r.asked}/${r.asked}`);
+  assert.ok(await page.isVisible('#recapBeer'), 'beer line should show at 70% or better');
+  assert.ok(!(await page.isVisible('#recapMissWrap')), 'nothing was missed');
+  assert.ok(!(await page.isVisible('#recapBars')), 'chart should be hidden after the first round');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('nightwatch.v1')).stats.history);
+  assert.strictEqual(saved.length, 1);
+  await page.keyboard.press('Enter');
+  assert.ok(!(await page.isVisible('#recap')));
+  assert.strictEqual(await page.textContent('#qCount'), 'Vessel 1 of 10');
+  await playRound(page, 'perfect');
+  assert.ok(await page.isVisible('#recapBars'), 'chart should show from the second round');
+});
+
+test('poor round: accuracy, missed vessels link to the rules, no beer line', {}, async (page) => {
+  const r = await playRound(page, 'mostly wrong');
+  assert.strictEqual(await page.textContent('#recapPct'), `${Math.round((100 * r.correct) / r.asked)}% correct`);
+  assert.ok(!(await page.isVisible('#recapBeer')));
+  const links = await page.$$eval('#recapMiss a', (as) => as.map((a) => a.href));
+  assert.ok(links.length > 0);
+  for (const l of links) assert.match(l, /^https:\/\/navcen\.uscg\.gov\/navigation-rules-amalgamated#/);
+});
+
+test('questions are well formed (2,000 vessels, every deck)', {}, async (page) => {
+  const bad = await page.evaluate(() => {
+    const { quiz } = window.__nightwatch.app, bad = [];
+    for (const rules of ['inland', 'intl']) for (const level of [1, 2, 3]) {
+      quiz.setPool(level, rules);
+      for (let i = 0; i < 334; i++) for (const q of quiz.newRound().questions) {
+        if (!(q.correct >= 0 && q.correct < q.options.length)) bad.push('no correct answer: ' + q.prompt);
+        if (new Set(q.options).size !== q.options.length) bad.push('repeated answer: ' + q.options.join(' | '));
+      }
+    }
+    return bad;
+  });
+  assert.deepStrictEqual(bad, []);
+});
+
+test('distance modes respect Near, Far and the fog', {}, async (page) => {
+  const r = await page.evaluate(() => {
+    const a = window.__nightwatch.app, out = {};
+    for (const fog of ['clear', 'haze', 'fog', 'thick']) for (const range of ['near', 'mixed', 'horizon']) {
+      Object.assign(a.settings, { fog, range });
+      const d = [];
+      let hull = 0;
+      for (let i = 0; i < 300; i++) { const q = a.quiz.newRound(); a.placeRound(q); d.push(q.dist); hull += q.horizon ? 1 : 0; }
+      out[`${range}/${fog}`] = { min: Math.min(...d), max: Math.max(...d), hull };
+    }
+    return out;
+  });
+  assert.strictEqual(r['horizon/clear'].hull, 300, 'Far in clear air should always be past the horizon');
+  for (const fog of ['clear', 'haze', 'fog', 'thick']) assert.ok(r[`near/${fog}`].max <= 2200, `Near went past 2,200 m in ${fog}`);
+  for (const [fog, vis] of [['fog', 2500], ['thick', 900]]) for (const m of ['near', 'mixed', 'horizon']) {
+    assert.ok(r[`${m}/${fog}`].max <= vis * 0.85 + 1, `${m} in ${fog} is beyond visibility`);
+  }
+});
+
+test('left running 20 minutes: hull stays on the water, boat keeps her distance', { settings: { sea: 50 } }, async (page) => {
+  const r = await page.evaluate(() => {
+    const { scene, app } = window.__nightwatch;
+    // A vessel coming straight at you is the worst case for drifting closer.
+    let round;
+    for (let i = 0; i < 3000; i++) { round = app.quiz.newRound(); if (round.beta === 0 && round.cfg.making) break; }
+    round.dist = 3000;
+    scene.show(round);
+    let heave = 0;
+    for (let i = 0; i < 20 * 60 * 20; i++) {
+      scene.update(0.05);
+      for (const b of scene.vessel.bodies) heave = Math.max(heave, Math.abs(b.heave));
+    }
+    return { heave, metres: scene.rangeNm() * 1852 };
+  });
+  assert.ok(r.heave < 0.35, `hull moved ${r.heave.toFixed(2)} m off the flat sea`);
+  assert.ok(r.metres > 600, `boat drifted to ${r.metres.toFixed(0)} m`);
+});
+
+test('guide, settings and About open; beer and feedback links are right', {}, async (page) => {
+  await page.click('#modeBtn');
+  assert.ok(await page.isVisible('#settings'));
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('g');
+  assert.ok(await page.isVisible('#guide'));
+  await page.keyboard.press('Escape');
+  await page.click('.about-link');
+  assert.ok(await page.isVisible('#about'));
+  assert.strictEqual(await page.getAttribute('#aboutKofi', 'href'), 'https://ko-fi.com/nightwatchlights');
+  assert.match(await page.getAttribute('#aboutFeedback', 'href'), /^https:\/\/forms\.gle\//);
+});
+
+test('phone size: nothing runs off the side, all four answers on screen', { width: 390, height: 780 }, async (page) => {
+  const r = await page.evaluate(() => ({
+    over: document.documentElement.scrollWidth - window.innerWidth,
+    bottoms: [...document.querySelectorAll('.opt')].map((b) => b.getBoundingClientRect().bottom),
+  }));
+  assert.ok(r.over <= 0, `page is ${r.over}px too wide`);
+  assert.ok(Math.max(...r.bottoms) <= 780, 'an answer is below the bottom of the screen');
+});
+
+(async () => {
+  const browser = await launch();
+  let failed = 0;
+  for (const t of tests) {
+    const { page, errors, close } = await open(browser, t.opts);
+    try {
+      await t.fn(page);
+      assert.deepStrictEqual(errors, [], 'errors in the page');
+      console.log('  ok    ' + t.name);
+    } catch (e) {
+      failed++;
+      console.log('  FAIL  ' + t.name + '\n        ' + e.message.split('\n').join('\n        '));
+    }
+    await close();
+  }
+  await browser.close();
+  console.log(failed ? `\n${failed} of ${tests.length} failed` : `\nAll ${tests.length} passed`);
+  process.exit(failed ? 1 : 0);
+})();

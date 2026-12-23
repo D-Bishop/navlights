@@ -8,8 +8,7 @@ Navigation Rules (International / COLREGS and Inland Rules).
 
 Either:
 - **▶ [Play it now](https://d-bishop.github.io/navlights/)**
-- **Double-click `index.html`** — it runs straight from the file, no install, or
-- `npm start` → open <http://localhost:5180> (a tiny dependency-free Node server).
+- **Double-click `index.html`** — it runs straight from the file, no install.
 
 ## Playing
 
@@ -28,14 +27,15 @@ your score. Score and settings are saved in your browser.
 **Distance:** *Near* keeps vessels within ~1.2 nm. *Far* puts them hull-down past your
 horizon (eye 3 m up, horizon ≈ 3.6 nm): the earth's curve hides the hull and the swell
 swallows the lowest lights now and then — a sidelight may blink out while she rolls.
-*Mixed* (default) does that about a third of the time.
+*Mixed* (default) does that a little under half the time. In fog or haze, *Far* means the edge of
+what you can see.
 
 **Fog:** Clear, Haze (9 km), Fog (2.5 km), Thick (900 m). Lights dim and bloom, the
 horizon and stars disappear, and vessels are kept close enough to see.
 
 **Points:** each correct answer scores its base value (identify 100, heading 50,
-follow-up 50) × (1 + range in nautical miles, capped at 6). A vessel 1.2 nm off pays ×2.2. The current
-multiplier is shown at the top of the quiz card.
+follow-up 50) × (1 + range in nautical miles, capped at 6). A vessel 1.2 nm off pays ×2.2. What the
+question is worth is shown at the top of the quiz card.
 
 Each vessel gets 1–3 questions:
 
@@ -72,7 +72,9 @@ Plain HTML/CSS/JS, no build step, no dependencies.
   (real horizon dip), and glitter paths reflecting each light.
 - `js/scene.js` — vessel motion on the swell, your own boat's motion, binocular framing,
   silhouettes, and light glows.
-- `js/ui.js` — quiz card, settings, guide, and the arc diagram.
+- `js/ui.js` — quiz card, settings, guide, recap, analytics, and the arc diagram.
+- `NOTES.md` — design decisions, rendering lessons and open questions.
+- `tests/` — browser checks and a rendering contact sheet (see `NOTES.md`).
 
 *A study aid — always defer to the official Navigation Rules handbook.*
 
@@ -87,7 +89,7 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 
 ## v2.1
 
-- Waves run at about half real speed, and the other vessel's bobbing is less exaggerated (none when hull-down), so boats stay near the horizon. Constants: `WAVE_SPEED` in `sea.js`, `BOB_NEAR` / `BOB_FAR` in `scene.js`.
+- Waves run at about half real speed, and the other vessel's bobbing is less exaggerated (none when hull-down), so boats stay near the horizon. Constants: `waveSpeed` in `sea.js`, `BOB_NEAR` / `BOB_FAR` in `scene.js`.
 - Hulls are a touch darker at new moon.
 - Version label at the bottom of the settings popover (and in the browser console).
 
@@ -121,3 +123,7 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 
 ## v2.6.2
 - "Enjoying it? Buy me a beer" now links straight to Ko-fi, in the accent colour with an underline so it reads as a link; About is a separate small link.
+
+## v2.6.3
+- The recap no longer leaves a blank gap where the chart goes after your first round.
+- Added `NOTES.md` and a `tests/` folder; corrected out-of-date lines in this file.
