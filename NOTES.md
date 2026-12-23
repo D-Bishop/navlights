@@ -62,8 +62,9 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
   falls below `READABLE` (0.19, in `vessels.js`), the point where red, green and white start to look alike. A test checks this for
   every fog and distance setting. Still possible: swell hides a low light for a while in Far, and two lights can merge
   (point 3 above). Claude picked 0.19 from screenshots; a dim or sunlit screen may need more.
-- **Do the new reflections look right in motion?** They were judged from still frames and general knowledge of glitter paths. Compare with photos or
-  video of real lights over a moderate sea.
+- **Do the new reflections look right in motion?** They were judged from still frames. David's four reference pictures agree on the
+  broken, colored dashes, but three are close-up boats with their sidelights the wrong way round (mirrored or fake), so use them
+  for texture only. The most believable, a ship far off at dusk, shows no reflection at all, which supports keeping distant ones faint.
 - **Do the slower waves feel right** in heavy seas? Only a person watching can say.
 - **Moving the sea slider makes the waves jump once,** because the speed change shifts every wave's position.
 - **Phones and iPads** have only been checked for layout, never on a real device for looks or speed.
