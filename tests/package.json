@@ -1,0 +1,12 @@
+{
+  "name": "nightwatch-tests",
+  "private": true,
+  "description": "Browser checks for Night Watch. The game itself needs none of this.",
+  "scripts": {
+    "test": "node run.js",
+    "shots": "node shots.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

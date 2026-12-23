@@ -319,8 +319,9 @@
       }
       $('recapTrend').textContent = trend;
       const bars = $('recapBars');
-      bars.hidden = h.length < 2;
-      if (!bars.hidden) {
+      const showBars = h.length >= 2;
+      bars.toggleAttribute('hidden', !showBars); // an <svg> has no .hidden property
+      if (showBars) {
         const last = h.slice(-12), bw = 300 / 12;
         bars.innerHTML = last.map((r, i) => {
           const hh = Math.max(2, (r.pct / 100) * 50), x = (12 - last.length + i) * bw + 3;
