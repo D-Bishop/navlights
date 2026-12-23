@@ -1,7 +1,7 @@
 # Night Watch: the log
 
 For whoever takes the next watch, human or AI. `README.md` says what the game does. This says why
-it is the way it is, what has already been tried, and what is still open. Last updated Dec 23, 2026 (v2.6.3).
+it is the way it is, what has already been tried, and what is still open. Last updated Dec 23, 2026 (v2.7).
 
 ## The point of the game
 
@@ -43,22 +43,27 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
    Starting at 1x made a boat 2.5 nm off feel close.
 3. **Zooming out merges lights.** At 0.5x, about 7% of vessels had two lights less than 8 pixels apart (1280 px window).
    The honest fix is a fixed view plus a "can't tell yet" answer.
-4. **Reflections need roughness as well as dimming.** A single tidy streak at 50% sea looked like a calm. Now wave slope spreads
-   the path (`wv` in `sea.js`), speckle breaks it up (`speck`), and `glint` and `seaGlintDamp` in `scene.js` dim it.
+4. **A reflection in a chop is many small mirrors, not one dim mirror.** Up to v2.6.3 we blurred and dimmed the path as the sea
+   built, and at 50% it vanished. Now the roughness is split up among separate wavelets (`wavelet` in `sea.js`), each about
+   0.45 m wide and flashing when it leans the right way, so the path is a wide column of dashes. `split` sets how much goes to
+   the wavelets, and `seaGlint` in `scene.js` sets overall strength (up from calm to moderate, because the same light is spread
+   over more water). A calm still gives a tidy streak; a heavy sea gives a wide, faint scatter.
 5. **Waves run slow on purpose.** Physically correct speed looks frantic through a narrow view. `waveSpeed` in
    `sea.js` runs at 0.45 of real speed in a calm, 0.38 at moderate and 0.28 in heavy seas.
 6. **Vessels used to creep closer** when a round was left running. They now stop closing at 700 m.
 7. **Lights are drawn at a fixed size** (a 44 px glow), scaled a little by brightness. Range and fog change brightness only.
+   Faint lights are lifted slightly when drawn (brightness to the power 0.8); bright ones are unchanged.
    In fog a second, wider glow is added.
 8. **After an answer the moon brightens and the boat sits higher.** That is intentional. David likes it.
 
 ### Open rendering questions
 
-- **Can every round be answered?** Not guaranteed. In haze or fog a light can be too faint to see. One Dec 18 round at 8.4 nm
-  in clear air showed no lights at all. Idea: work out the brightness of the weakest light the answer needs, and limit
-  distance so that it stays visible.
-- **Reflections may now be too weak at 50% sea.** In the contact sheet at 1.5 nm they are plain in a calm and nearly
-  gone at moderate. A real moderate sea may show a wide, broken path instead. Compare with photos first.
+- **Can every round be answered?** Closer, not proven. Since v2.7 no vessel is placed so far off that a light she shows you
+  falls below `READABLE` (0.19, in `vessels.js`), the point where red, green and white start to look alike. A test checks this for
+  every fog and distance setting. Still possible: swell hides a low light for a while in Far, and two lights can merge
+  (point 3 above). The 0.19 was judged by eye on one screen; a dim or sunlit screen may need more.
+- **Do the new reflections look right in motion?** They were judged from still frames and general knowledge of glitter paths. Compare with photos or
+  video of real lights over a moderate sea.
 - **Do the slower waves feel right** in heavy seas? Only a person watching can say.
 - **Moving the sea slider makes the waves jump once,** because the speed change shifts every wave's position.
 - **Phones and iPads** have only been checked for layout, never on a real device for looks or speed.
@@ -107,7 +112,7 @@ Chromium, so they cannot tell you whether motion feels right, how fast it runs o
 
 ## Next
 
-1. Rendering review, starting with visibility in haze, fog and darkness.
+1. Rendering review: try v2.7's reflections and visibility on a real screen, then compare with photos.
 2. Read through and tidy the code once.
 3. Reddit clip, after friends and family have tried it.
 4. After launch: daily challenge, then perhaps a leaderboard.

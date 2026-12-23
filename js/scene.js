@@ -14,8 +14,10 @@
   // How much extra the other vessel's heave is exaggerated (1 = physically true), near vs hull-down.
   const BOB_NEAR = 1.3, BOB_FAR = 1.0;
   const HEAVE_K = 0.1; // fraction of the modelled swell heave applied to other vessels (see updateVessel)
-  // From a light swell up, the glitter is weaker still: a third less by a moderate sea (scale 1) and beyond.
-  const seaGlintDamp = (sc) => { const t = clamp((sc - 0.3) / 0.7, 0, 1); return 1 - 0.35 * t * t * (3 - 2 * t); };
+  // Reflection strength by sea state (0.1 calm, 1 moderate, 2 heavy). A rougher sea spreads the same light over far
+  // more water, so without extra strength the path is there but too dim to see. The spreading itself still makes
+  // a heavy sea's path fainter than a moderate one's.
+  const seaGlint = (sc) => { const t = clamp((sc - 0.3) / 0.7, 0, 1); return 5 + 50 * t * t * (3 - 2 * t); };
 
   const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -388,7 +390,7 @@
             const w = this.toWorld(b, l.p);
             const d = Math.hypot(w[0], w[2]);
             // Air extinction, fog, and whether the horizon/swell is in the way.
-            I *= fade * V.rangeFactor(d, l, b.len) * Math.exp(-1.2 * d * this.fogK) * this.horizonVis(w, d);
+            I *= fade * V.brightness(d, l, b.len, this.fogK) * this.horizonVis(w, d);
             if (I > 0.003) out.push({ w, I, c: V.lightColor(l), f: 1 - Math.exp(-d * this.fogK) });
           });
         });
@@ -415,7 +417,7 @@
           cam: this.cam, tanX: this.cam.tanX, tanY: this.cam.tanY, time: this.time,
           moon, dip: Math.sqrt((2 * this.cam.pos[1]) / REFF),
           lightPos: this.lightPos, lightCol: this.lightCol, lightCount: n,
-          glint: 5 * clamp(1.25 - 0.9 * this.waves.scale, 0.08, 1) * seaGlintDamp(this.waves.scale), exposure: 1.0, fog: this.fogK,
+          glint: seaGlint(this.waves.scale), exposure: 1.0, fog: this.fogK,
         });
       }
 
@@ -429,13 +431,15 @@
       for (const L of lights) {
         const s = this.project(L.w);
         if (!s) continue;
-        const sz = size * (0.55 + 0.45 * clamp(L.I, 0, 1));
-        ctx.globalAlpha = clamp(L.I, 0, 1);
+        // Eyes flatten differences in brightness: lift the faint lights a little, leave the bright ones alone.
+        const seen = Math.pow(clamp(L.I, 0, 1), 0.8);
+        const sz = size * (0.55 + 0.45 * seen);
+        ctx.globalAlpha = seen;
         ctx.drawImage(this.sprites[L.c], s[0] - sz / 2, s[1] - sz / 2, sz, sz);
         if (L.f > 0.02) {
           // Fog scatters the light into a wide soft glow.
           const big = sz * (1 + 7 * L.f);
-          ctx.globalAlpha = clamp(L.I * 1.1 * L.f, 0, 1);
+          ctx.globalAlpha = clamp(seen * 1.1 * L.f, 0, 1);
           ctx.drawImage(this.sprites[L.c], s[0] - big / 2, s[1] - big / 2, big, big);
         }
       }

@@ -91,6 +91,28 @@ test('distance modes respect Near, Far and the fog', {}, async (page) => {
   }
 });
 
+test('every light on show is bright enough to read, in every fog and distance setting', {}, async (page) => {
+  const r = await page.evaluate(() => {
+    const a = window.__nightwatch.app, V = window.NW.Vessels, faint = [];
+    const vis = { clear: Infinity, haze: 9000, fog: 2500, thick: 900 };
+    a.quiz.setPool(3, 'inland');
+    for (const fog of Object.keys(vis)) for (const range of ['near', 'mixed', 'horizon']) {
+      Object.assign(a.settings, { fog, range });
+      for (let i = 0; i < 300; i++) {
+        const q = a.quiz.newRound();
+        a.placeRound(q);
+        for (const b of q.cfg.bodies) for (const l of b.lights) {
+          if (!V.arcHard(l, q.beta)) continue;
+          const I = V.brightness(q.dist, l, V.bodyLength(b), 1 / vis[fog]);
+          if (I < V.READABLE - 0.001) faint.push(`${range}/${fog} ${q.cfg.id} ${V.lightName(l)} ${I.toFixed(2)}`);
+        }
+      }
+    }
+    return faint;
+  });
+  assert.deepStrictEqual(r, []);
+});
+
 test('left running 20 minutes: hull stays on the water, boat keeps her distance', { settings: { sea: 50 } }, async (page) => {
   const r = await page.evaluate(() => {
     const { scene, app } = window.__nightwatch;

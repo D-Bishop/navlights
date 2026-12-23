@@ -182,13 +182,14 @@
     }
 
     // Decide how far off she is: normal range, or out past your horizon (hull-down), and
-    // never farther than the fog lets you see her.
+    // never so far that a light you need is too faint to tell its color.
     placeRound(round) {
       const vis = FOG_VIS[this.settings.fog];
+      const readable = NW.Vessels.readableRangeM(round.cfg, round.beta, 1 / vis);
       const mode = this.settings.range;
       const canHorizon = vis > 5000;
       round.horizon = false;
-      if (canHorizon && (mode === 'horizon' || (mode === 'mixed' && Math.random() < 0.6))) {
+      if (canHorizon && (mode === 'horizon' || (mode === 'mixed' && Math.random() < 0.45))) {
         // Sink her until her lowest visible light sits just over the horizon, so the swell
         // hides it now and then.
         const { REFF, DH } = NW.HORIZON;
@@ -196,20 +197,16 @@
         const hLow = Math.min(...lows);
         const margin = 0.45 + 0.35 * this.scene.waves.scale;
         const d = DH + Math.sqrt(2 * REFF * Math.max(0.25, hLow - margin));
-        // In haze, only if her lights would still shine through at that range.
-        // ...and only out to where her weakest light is still faintly visible (rated range).
-        const dmax = 1.7 * NW.Vessels.weakestRangeM(round.cfg, round.beta) * NW.Vessels.RANGE_REACH;
-        const dh = mode === 'horizon' ? Math.min(d, dmax) : d;
-        if (dh <= vis * 1.4 && dh <= dmax && dh >= DH * 0.9) { round.dist = dh; round.horizon = true; }
+        // ...but only as far as her weakest light can still be read.
+        const dh = Math.min(d, readable);
+        if (dh <= vis * 1.4 && dh >= DH) { round.dist = dh; round.horizon = true; }
       }
-      // Horizon asked for but fog or haze hides it: put her at the far edge of what you can see
-      // (not a random nearer spot), so Horizon always means "as far out as the air allows".
-      if (mode === 'horizon' && !round.horizon && Number.isFinite(vis)) {
-        const reach = NW.Vessels.weakestRangeM(round.cfg, round.beta) * NW.Vessels.RANGE_REACH;
-        round.dist = Math.max(350, Math.min(vis * 0.85, reach));
-      }
+      // Far asked for but fog or haze hides the horizon: put her at the far edge of what you can see
+      // (not a random nearer spot), so Far always means "as far out as the air allows".
+      if (mode === 'horizon' && !round.horizon && Number.isFinite(vis)) round.dist = vis * 0.85;
       if (mode === 'near' && !round.horizon) round.dist = Math.min(round.dist, 2200);
-      if (!round.horizon && Number.isFinite(vis)) round.dist = Math.min(round.dist, Math.max(350, vis * 0.85));
+      if (!round.horizon && Number.isFinite(vis)) round.dist = Math.min(round.dist, vis * 0.85);
+      round.dist = Math.max(350, Math.min(round.dist, readable));
     }
 
     renderQuestion() {

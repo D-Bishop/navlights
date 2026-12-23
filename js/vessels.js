@@ -666,9 +666,26 @@
     return m;
   }
 
+  // How bright a light looks from d meters off, 0 to 1: rated range, then haze or fog (fogK = 1 / visibility in meters).
+  const brightness = (d, l, len, fogK) => rangeFactor(d, l, len) * Math.exp(-1.2 * d * fogK);
+  // Below about this brightness you can still find a light, but not tell red from green from white.
+  // (0.19 is also the most that lets a small boat's 1 nm sidelights carry past your horizon in clear air.)
+  const READABLE = 0.19;
+  // Farthest distance (m) at which every light on show from this side is still bright enough to read.
+  function readableRangeM(cfg, beta, fogK) {
+    const seen = [];
+    for (const body of cfg.bodies) for (const l of body.lights) if (arcHard(l, beta)) seen.push([l, bodyLength(body)]);
+    let near = 0, far = 60000;
+    for (let i = 0; i < 30; i++) {
+      const d = (near + far) / 2;
+      if (seen.every(([l, len]) => brightness(d, l, len, fogK) >= READABLE)) near = d; else far = d;
+    }
+    return near;
+  }
+
   NW.Vessels = {
     SPILL, COLORS, KINDS, MODELS, ANSWERS, CONFIGS,
     lightColor, lightHz, lightName, arcVis, arcHard, angDiff, configsFor,
-    trafficWeight, ratedNm, rangeFactor, bodyLength, weakestRangeM, RANGE_REACH,
+    trafficWeight, ratedNm, rangeFactor, brightness, readableRangeM, READABLE, bodyLength, weakestRangeM,
   };
 })();

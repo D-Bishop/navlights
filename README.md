@@ -28,7 +28,7 @@ your score. Score and settings are saved in your browser.
 horizon (eye 3 m up, horizon ≈ 3.6 nm): the earth's curve hides the hull and the swell
 swallows the lowest lights now and then — a sidelight may blink out while she rolls.
 *Mixed* (default) does that a little under half the time. In fog or haze, *Far* means the edge of
-what you can see.
+what you can see. She is never put so far off that you can't make out the color of a light she is showing you.
 
 **Fog:** Clear, Haze (9 km), Fog (2.5 km), Thick (900 m). Lights dim and bloom, the
 horizon and stars disappear, and vessels are kept close enough to see.
@@ -127,3 +127,8 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 ## v2.6.3
 - The recap no longer leaves a blank gap where the chart goes after your first round.
 - Added `NOTES.md` and a `tests/` folder; corrected out-of-date lines in this file.
+
+## v2.7
+- Reflections in a moderate sea are now a wide column of broken flashes; before, they had all but vanished. A calm still gives a tidy streak, and a heavy sea a faint scatter.
+- Vessels are kept close enough that every light they show you is bright enough to tell its color, in clear air, haze and fog. Some Far and hazy rounds are nearer than before, so they are worth fewer points.
+- Faint lights are drawn slightly brighter.
