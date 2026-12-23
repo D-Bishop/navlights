@@ -61,7 +61,7 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 - **Can every round be answered?** Closer, not proven. Since v2.7 no vessel is placed so far off that a light she shows you
   falls below `READABLE` (0.19, in `vessels.js`), the point where red, green and white start to look alike. A test checks this for
   every fog and distance setting. Still possible: swell hides a low light for a while in Far, and two lights can merge
-  (point 3 above). The 0.19 was judged by eye on one screen; a dim or sunlit screen may need more.
+  (point 3 above). Claude picked 0.19 from screenshots; a dim or sunlit screen may need more.
 - **Do the new reflections look right in motion?** They were judged from still frames and general knowledge of glitter paths. Compare with photos or
   video of real lights over a moderate sea.
 - **Do the slower waves feel right** in heavy seas? Only a person watching can say.
