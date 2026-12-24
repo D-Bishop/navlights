@@ -1,7 +1,7 @@
 # Night Watch: the log
 
 For whoever takes the next watch, human or AI. `README.md` says what the game does. This says why
-it is the way it is, what has already been tried, and what is still open. Last updated Dec 24, 2026 (v2.7.2).
+it is the way it is, what has already been tried, and what is still open. Last updated Dec 24, 2026 (v2.7.3).
 
 ## The point of the game
 
@@ -53,8 +53,11 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 6. **Vessels used to creep closer** when a round was left running. They now stop closing at 700 m.
 7. **Lights are drawn at a fixed size** (a 44 px glow), scaled a little by brightness. Range and fog change brightness only.
    Faint lights are lifted slightly when drawn (brightness to the power 0.8); bright ones are unchanged.
-   In fog a second, wider glow is added.
-8. **A new boat waits just offstage.** Up to v2.7.1 she was placed 17° or more away, often many screen-widths through a narrow
+   In fog a second, wider glow is added. Its bright middle once filled the gap between close lights, so red over red read as
+   one light and a pilot's white washed out the red below. Since v2.7.2 a light with a neighbor within 12 px loses that middle
+   (fully restored by 30 px, `elbowRoom` in `scene.js`) and its own point gets brighter to make up for it. Real fog would blur
+   them together; being answerable wins here.
+8. **A new boat waits just offstage.** Up to v2.7.2 she was placed 17° or more away, often many screen-widths through a narrow
    view, and stayed dark for 1.3 s, so the question came up well before she did. Now `show` in `scene.js` puts her just past the
    edge of the view, already lit. `PAN_W` sets how brisk the pan is. Going from a near boat to a far one takes longest (about a second),
    because the view has to narrow as well as turn.

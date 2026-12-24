@@ -138,4 +138,7 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 - The distance and points on the card hold still for each vessel. The distance used to tick only if she was moving, which gave away stopped boats.
 
 ## v2.7.2
+- Close-together lights stay separate in haze and fog: red over red reads as two lights, and a pilot boat's white no longer washes out the red below it.
+
+## v2.7.3
 - A new boat comes into view in about a third of a second instead of more than two. She now starts just out of sight and the view makes a short pan to her, rather than swinging round from far off.

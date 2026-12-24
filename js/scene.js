@@ -45,7 +45,8 @@
   }
 
   // Pre-rendered glow sprites (one per light color): crisp core, soft bloom, wide faint halo.
-  function makeSprite(rgb, whiten) {
+  // haloOnly leaves out the core and bloom: just the mist around a light, for lights packed close together in fog.
+  function makeSprite(rgb, whiten, haloOnly) {
     const S = 128;
     const c = document.createElement('canvas');
     c.width = c.height = S;
@@ -55,8 +56,8 @@
     for (let y = 0; y < S; y++) {
       for (let x = 0; x < S; x++) {
         const r = Math.hypot(x + 0.5 - S / 2, y + 0.5 - S / 2) / (S / 2);
-        const k = Math.exp(-Math.pow(r / 0.05, 2)) * 1.4;
-        const gl = Math.exp(-Math.pow(r / 0.15, 2)) * 0.5;
+        const k = haloOnly ? 0 : Math.exp(-Math.pow(r / 0.05, 2)) * 1.4;
+        const gl = haloOnly ? 0 : Math.exp(-Math.pow(r / 0.15, 2)) * 0.5;
         const halo = r < 1 ? Math.exp(-r * 4.5) * 0.22 * (1 - r) * (1 - r) : 0;
         const col = [0, 1, 2].map((i) => rgb[i] * (gl + halo) + core[i] * k);
         const a = clamp(Math.max(col[0], col[1], col[2]), 0, 1);
@@ -120,7 +121,11 @@
       this.lightPos = new Float32Array(MAXL * 3);
       this.lightCol = new Float32Array(MAXL * 3);
       this.sprites = {};
-      for (const [k, c] of Object.entries(V.COLORS)) this.sprites[k] = makeSprite(c.rgb, k === 'W' || k === 'Y' ? 0.75 : 0.45);
+      this.halos = {};
+      for (const [k, c] of Object.entries(V.COLORS)) {
+        this.sprites[k] = makeSprite(c.rgb, k === 'W' || k === 'Y' ? 0.75 : 0.45);
+        this.halos[k] = makeSprite(c.rgb, 0, true);
+      }
     }
 
     resize(cssW, cssH, dpr) {
@@ -446,23 +451,46 @@
 
       ctx.globalCompositeOperation = 'lighter';
       const size = 44;
-      for (const L of lights) {
-        const s = this.project(L.w);
-        if (!s) continue;
+      const spots = lights.map((L) => this.project(L.w));
+      lights.forEach((L, i) => {
+        const s = spots[i];
+        if (!s) return;
         // Eyes flatten differences in brightness: lift the faint lights a little, leave the bright ones alone.
         const seen = Math.pow(clamp(L.I, 0, 1), 0.8);
         const sz = size * (0.55 + 0.45 * seen);
         ctx.globalAlpha = seen;
         ctx.drawImage(this.sprites[L.c], s[0] - sz / 2, s[1] - sz / 2, sz, sz);
         if (L.f > 0.02) {
-          // Fog scatters the light into a wide soft glow.
-          const big = sz * (1 + 7 * L.f);
-          ctx.globalAlpha = clamp(seen * 1.1 * L.f, 0, 1);
-          ctx.drawImage(this.sprites[L.c], s[0] - big / 2, s[1] - big / 2, big, big);
+          // Fog scatters the light into a wide soft glow. The middle of that glow is bright enough to fill the gap
+          // to a close neighbor (red over red read as one light), so for
+          // crowded lights, fade the middle out and keep the outer mist.
+          const big = sz * (1 + 7 * L.f), glow = clamp(seen * 1.1 * L.f, 0, 1);
+          const room = this.elbowRoom(spots, i);
+          const stamp = (sprite, a, d) => {
+            if (a <= 0) return;
+            ctx.globalAlpha = a;
+            ctx.drawImage(sprite, s[0] - d / 2, s[1] - d / 2, d, d);
+          };
+          stamp(this.sprites[L.c], glow * room, big);
+          stamp(this.halos[L.c], glow * (1 - room), big);
+          // What the glow loses goes back into the point itself, so a crowded light isn't dimmer than a lone one.
+          stamp(this.sprites[L.c], glow * (1 - room), sz);
         }
-      }
+      });
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
+    }
+
+    // 0 when light i has a neighbor within 12 px on screen, 1 when the nearest is 30 px off or more.
+    // Lights less than 2 px apart share one lantern (a tricolor) and don't count.
+    elbowRoom(spots, i) {
+      let near = Infinity;
+      spots.forEach((p, j) => {
+        if (!p || j === i) return;
+        const d = Math.hypot(p[0] - spots[i][0], p[1] - spots[i][1]);
+        if (d >= 2) near = Math.min(near, d);
+      });
+      return clamp((near - 12) / 18, 0, 1);
     }
 
     drawSilhouette(v, moon) {

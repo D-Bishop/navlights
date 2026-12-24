@@ -176,6 +176,34 @@ test('a new vessel starts out of sight and comes into view within a second or so
   assert.ok(r.median < 0.6, `usually takes ${r.median.toFixed(2)} s`);
 });
 
+test('stacked lights stay separate in haze and fog, with a dark gap between them', {}, async (page) => {
+  const r = await page.evaluate(() => {
+    const { scene, app } = window.__nightwatch, bad = [];
+    const vis = { haze: 9000, fog: 2500, thick: 900 };
+    app.settings.range = 'horizon';
+    scene.moon = 0; // no hull behind the lights
+    const lum = (x, y) => {
+      const p = scene.ctx.getImageData(Math.round(x * scene.dpr), Math.round(y * scene.dpr), 1, 1).data;
+      return (Math.max(p[0], p[1], p[2]) * p[3]) / 255;
+    };
+    for (const id of ['nuc-stopped', 'pilot-underway', 'ram-stopped']) for (const fog of Object.keys(vis)) {
+      app.settings.fog = fog;
+      scene.fogK = 1 / vis[fog];
+      const round = { cfg: window.NW.Vessels.CONFIGS.find((c) => c.id === id), beta: 50, dist: 5000 };
+      app.placeRound(round);
+      scene.vessel = scene.old = null;
+      scene.show(round);
+      for (let i = 0; i < 160; i++) scene.update(0.05);
+      scene.render();
+      const [a, b] = scene.collectLights().map((l) => scene.project(l.w)); // the top two of the stack
+      const gap = lum((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), light = Math.min(lum(...a), lum(...b));
+      if (!(gap < light * 0.5)) bad.push(`${id} in ${fog}: gap ${gap.toFixed(0)}, light ${light.toFixed(0)}`);
+    }
+    return bad;
+  });
+  assert.deepStrictEqual(r, []);
+});
+
 test('left running 20 minutes: hull stays on the water, boat keeps her distance', { settings: { sea: 50 } }, async (page) => {
   const r = await page.evaluate(() => {
     const { scene, app } = window.__nightwatch;
