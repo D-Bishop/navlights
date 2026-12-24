@@ -136,3 +136,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 ## v2.7.1
 - The question card no longer says "Question 1 of 2". A vessel at anchor has only one question, so "1 of 1" gave her away.
 - The distance and points on the card hold still for each vessel. The distance used to tick only if she was moving, which gave away stopped boats.
+
+## v2.7.2
+- A new boat comes into view in about a third of a second instead of more than two. She now starts just out of sight and the view makes a short pan to her, rather than swinging round from far off.

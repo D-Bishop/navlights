@@ -19,6 +19,9 @@
   // a heavy sea's path fainter than a moderate one's.
   const seaGlint = (sc) => { const t = clamp((sc - 0.3) / 0.7, 0, 1); return 5 + 50 * t * t * (3 - 2 * t); };
 
+  const AZ_MAX = 0.65;  // vessels appear within this many radians of dead ahead
+  const PAN_W = 5;      // how briskly the view moves to a new vessel (higher is quicker)
+  const PAN_TIME = 2;   // seconds until the view goes back to its gentle pace
   const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -113,6 +116,7 @@
 
       this.vessel = null;
       this.old = null;
+      this.pan = 0; // seconds left of the quick pan to a new vessel
       this.lightPos = new Float32Array(MAXL * 3);
       this.lightCol = new Float32Array(MAXL * 3);
       this.sprites = {};
@@ -138,20 +142,33 @@
         this.old = this.vessel;
         this.old.fadeDir = -1;
       }
-      // Pick a new direction to look, away from the last one.
-      const cur = this.vessel ? this.vessel.az : 0;
-      let az = 0;
-      for (let i = 0; i < 12; i++) {
-        az = (Math.random() * 2 - 1) * 0.65;
-        if (!this.vessel || Math.abs(az - cur) > 0.3) break;
+      const v = this.vessel = this.makeVessel(round.cfg, round.beta, round.dist);
+      if (this.old) {
+        // She waits just out of sight, already lit, and a short quick pan brings her in.
+        const cur = this.yaw.v;
+        const off = Math.atan(Math.max(this.cam.tanX, this.framingTan(v)) * 1.1) + v.reach / v.dist;
+        let side = Math.random() < 0.5 ? -1 : 1;
+        if (Math.abs(cur + side * off) > AZ_MAX) side = cur > 0 ? -1 : 1; // stay on the same stretch of horizon
+        this.place(v, cur + side * off);
+        this.pan = PAN_TIME;
+      } else {
+        this.place(v, (Math.random() * 2 - 1) * AZ_MAX);
+        this.snap = true;
+        v.delay = 0.4;
       }
-      if (!this.vessel) this.snap = true;
-      this.vessel = this.makeVessel(round.cfg, round.beta, round.dist, az);
-      this.vessel.delay = this.old ? 1.3 : 0.4;
+      v.fadeIn = this.old ? 0.3 : 1.8;
       this.revealTarget = 0;
     }
 
-    makeVessel(cfg, beta, dist, az) {
+    // Put a vessel on bearing az, still showing you the same side.
+    place(v, az) {
+      v.az = az;
+      v.psi = az + Math.PI - v.beta * DEG;
+      v.ox = Math.sin(az) * v.dist - Math.sin(v.psi) * v.centerZ;
+      v.oz = Math.cos(az) * v.dist - Math.cos(v.psi) * v.centerZ;
+    }
+
+    makeVessel(cfg, beta, dist) {
       const bodies = cfg.bodies.map((def, i) => {
         const parts = V.MODELS[def.model]();
         let zmin = Infinity, zmax = -Infinity;
@@ -196,17 +213,15 @@
         if (d >= 0.5) minSep = Math.min(minSep, d); // tricolor sectors share one lantern
       }
       const centerZ = (zmin + zmax) / 2;
-      const psi = az + Math.PI - beta * DEG;
-      const F = [Math.sin(psi), Math.cos(psi)];
       return {
-        cfg, beta, dist, az, psi, bodies, centerZ,
+        cfg, beta, dist, bodies, centerZ,
+        az: 0, psi: 0, ox: 0, oz: 0, // set by place()
         // Look at her lights — they're what you're judging.
         aimX: seen.length ? lx : 0, aimZ: seen.length ? lz : centerZ,
-        ox: Math.sin(az) * dist - F[0] * centerZ,
-        oz: Math.cos(az) * dist - F[1] * centerZ,
         speed: cfg.making ? cfg.speed : 0,
         spanU: umax - umin, lightSpanU: lu1 - lu0 + 6, ymax, minSep,
-        fade: 0, fadeDir: 1, delay: 0,
+        reach: Math.max(umax - centerZ * sb, centerZ * sb - umin), // from her middle to her farther end
+        fade: 0, fadeDir: 1, fadeIn: 0.3, delay: 0,
       };
     }
 
@@ -245,7 +260,7 @@
         b.roll += (roll - b.roll) * k;
       }
       if (v.delay > 0) v.delay -= dt;
-      else v.fade = clamp(v.fade + (v.fadeDir > 0 ? dt / 1.8 : -dt / 0.7), 0, 1);
+      else v.fade = clamp(v.fade + (v.fadeDir > 0 ? dt / v.fadeIn : -dt / 0.4), 0, 1);
     }
 
     toWorld(b, p) {
@@ -304,9 +319,12 @@
           Object.assign(this.logTan, { v: Math.log(aimTan), vel: 0 });
         }
       }
-      const yaw = this.yaw.step(aimYaw, dt);
-      const tanX = Math.exp(this.logTan.step(Math.log(aimTan), dt));
-      const pitch0 = this.pitch.step(aimPitch, dt);
+      // Quick while bringing a new vessel into view; gentle the rest of the time.
+      const quick = this.pan > 0;
+      if (quick) this.pan -= dt;
+      const yaw = this.yaw.step(aimYaw, dt, quick ? PAN_W : undefined);
+      const tanX = Math.exp(this.logTan.step(Math.log(aimTan), dt, quick ? PAN_W : undefined));
+      const pitch0 = this.pitch.step(aimPitch, dt, quick ? PAN_W : undefined);
       const tanY = tanX * (this.H / this.W);
 
       // Our own boat moves too: heave, a little pitch & roll, binocular wobble.
