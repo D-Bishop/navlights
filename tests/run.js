@@ -28,7 +28,7 @@ test('starts cleanly, with WebGL and the new-visitor defaults', {}, async (page)
     return { webgl: !!scene.sea, zoom: scene.zoom, ...app.settings };
   });
   assert.strictEqual(s.webgl, true, 'WebGL sea did not start');
-  assert.deepStrictEqual([s.moon, s.sea, s.range, s.fog, s.zoom], [15, 50, 'mixed', 'clear', 0.5]);
+  assert.deepStrictEqual([s.mode, s.level, s.moon, s.sea, s.range, s.fog, s.zoom], ['easy', 1, 50, 25, 'near', 'clear', 0.5]);
 });
 
 test('perfect round: score, recap, saved history, play again', {}, async (page) => {
@@ -159,6 +159,79 @@ test('Fog sets the distance, and your choice comes back when it lifts', { settin
   assert.deepStrictEqual(await look(), { buttons: false, note: true, hint: 'about 0.7 nm', on: 'Far' });
   await page.click('[data-setting="fog"] [data-v="haze"]');
   assert.deepStrictEqual(await look(), { buttons: true, note: false, hint: '3 to 6 nm', on: 'Far' });
+});
+
+const tuned = (page) => page.evaluate(() => {
+  const { level, traffic, fog, range, moon, sea, mode } = window.__nightwatch.app.settings;
+  return { level, traffic, fog, range, moon, sea, mode };
+});
+const press = (page, setting, v) => page.click(`[data-setting="${setting}"] [data-v="${v}"]`);
+
+test('settings saved before v2.9 are kept as My mix, with the drawer open', { settings: { rules: 'intl', level: 3, moon: 30, sea: 60, range: 'horizon', fog: 'haze', traffic: 'even' } }, async (page) => {
+  assert.deepStrictEqual(await tuned(page), { level: 3, traffic: 'even', fog: 'haze', range: 'horizon', moon: 30, sea: 60, mode: 'mine' });
+  await page.click('#modeBtn');
+  assert.ok(await page.isVisible('#moonRange'), 'the drawer should be open');
+  assert.match(await page.textContent('#modeLabel .long'), /International · My mix/);
+});
+
+test('difficulty: Hard sets everything, one change becomes My mix, and trying Easy does not lose it', {}, async (page) => {
+  await page.click('#modeBtn');
+  assert.ok(!(await page.isVisible('#moonRange')), 'the drawer should start closed');
+  await press(page, 'mode', 'hard');
+  const hard = { level: 3, traffic: 'even', fog: 'haze', range: 'horizon', moon: 0, sea: 75 };
+  assert.deepStrictEqual(await tuned(page), { ...hard, mode: 'hard' });
+  const world = await page.evaluate(() => {
+    const { app, scene } = window.__nightwatch;
+    return { moon: scene.moon, waves: scene.waves.scale, vis: Math.round(1 / scene.fogK), rare: app.quiz.pool.some((c) => c.id === 'mine'), traffic: app.quiz.traffic };
+  });
+  assert.deepStrictEqual(world, { moon: 0, waves: 1.5, vis: 9000, rare: true, traffic: 'even' });
+  await page.click('#drawerBtn');
+  await press(page, 'fog', 'clear');
+  assert.deepStrictEqual(await tuned(page), { ...hard, fog: 'clear', mode: 'mine' });
+  await press(page, 'mode', 'easy');
+  assert.strictEqual((await tuned(page)).range, 'near');
+  await press(page, 'mode', 'mine');
+  assert.deepStrictEqual(await tuned(page), { ...hard, fog: 'clear', mode: 'mine' });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('nightwatch.v1')).settings);
+  assert.deepStrictEqual([saved.mode, saved.mine.fog, saved.drawer], ['mine', 'clear', true]);
+});
+
+test('moving a slider makes it My mix', {}, async (page) => {
+  await page.click('#modeBtn');
+  await page.click('#drawerBtn');
+  await page.focus('#moonRange');
+  await page.keyboard.press('ArrowRight');
+  assert.deepStrictEqual(await tuned(page), { level: 1, traffic: 'real', fog: 'clear', range: 'near', moon: 51, sea: 25, mode: 'mine' });
+});
+
+test('changing settings does not use up the round, or run past vessel 10', {}, async (page) => {
+  const r = await page.evaluate(() => {
+    const a = window.__nightwatch.app, out = {};
+    const finish = () => { while (true) { a.answer(0); if (a.qi === a.round.questions.length - 1) return; a.next(); } };
+    for (const m of ['medium', 'hard', 'easy']) a.changeSetting('mode', m);
+    out.unfinished = a.vesselCount;
+    finish();
+    a.changeSetting('mode', 'hard'); // she was finished, so this moves on
+    out.finished = a.vesselCount;
+    while (a.vesselCount < 10) { finish(); a.next(); }
+    finish();
+    a.changeSetting('mode', 'easy');
+    out.last = a.vesselCount;
+    a.next();
+    out.recap = !a.$.recap.hidden;
+    return out;
+  });
+  assert.deepStrictEqual(r, { unfinished: 1, finished: 2, last: 10, recap: true });
+});
+
+test('a small window can scroll to the end of the open settings', { width: 1000, height: 560, settings: { fog: 'haze' } }, async (page) => {
+  await page.click('#modeBtn');
+  const r = await page.evaluate(() => {
+    const p = document.getElementById('settings');
+    p.scrollTop = 1e4;
+    return { panel: p.getBoundingClientRect().bottom, last: p.lastElementChild.getBoundingClientRect().bottom };
+  });
+  assert.ok(r.panel <= 560 && r.last <= 560, JSON.stringify(r));
 });
 
 test('a saved Thick fog, which no longer exists, becomes Fog', { settings: { fog: 'thick' } }, async (page) => {
