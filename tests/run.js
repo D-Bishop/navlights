@@ -148,6 +148,34 @@ test('every light on show is bright enough to read, in every fog and distance se
   assert.deepStrictEqual(r, []);
 });
 
+test('a new vessel starts out of sight and comes into view within a second or so', { settings: { sea: 5 } }, async (page) => {
+  const r = await page.evaluate(() => {
+    const { scene, app: a } = window.__nightwatch, bad = [], times = [];
+    const inView = () => scene.vessel.bodies.some((b) => b.def.lights.some((l) => {
+      const p = scene.project(scene.toWorld(b, l.p));
+      return p && p[0] > 0 && p[0] < scene.W;
+    }));
+    a.quiz.setPool(3, 'inland');
+    for (let i = 0; i < 150; i++) {
+      for (let k = 0; k < 240; k++) scene.update(1 / 60);
+      a.settings.range = ['near', 'mixed', 'horizon'][i % 3];
+      a.vesselCount = 0;
+      a.nextRound();
+      scene.update(1 / 60);
+      const name = `${a.round.cfg.id} at ${Math.round(a.round.dist)} m`;
+      if (inView()) bad.push(name + ' popped up in view');
+      let t = 1 / 60;
+      while (!(inView() && scene.vessel.fade >= 0.5) && t < 5) { scene.update(1 / 60); t += 1 / 60; }
+      times.push(t);
+      if (t > 1.5) bad.push(`${name} took ${t.toFixed(1)} s`);
+      if (Math.abs(scene.vessel.az) > 0.9) bad.push(name + ' is too far round the horizon');
+    }
+    return { bad, median: times.sort((x, y) => x - y)[75] };
+  });
+  assert.deepStrictEqual(r.bad, []);
+  assert.ok(r.median < 0.6, `usually takes ${r.median.toFixed(2)} s`);
+});
+
 test('stacked lights stay separate in haze and fog, with a dark gap between them', {}, async (page) => {
   const r = await page.evaluate(() => {
     const { scene, app } = window.__nightwatch, bad = [];
