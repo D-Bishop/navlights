@@ -136,3 +136,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 ## v2.7.1
 - The question card no longer says "Question 1 of 2". A vessel at anchor has only one question, so "1 of 1" gave her away.
 - The distance and points on the card hold still for each vessel. The distance used to tick only if she was moving, which gave away stopped boats.
+
+## v2.7.2
+- Close-together lights stay separate in haze and fog: red over red reads as two lights, and a pilot boat's white no longer washes out the red below it.
