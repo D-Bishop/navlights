@@ -19,15 +19,18 @@ Either:
 | `+` / `−` or scroll | Binocular zoom |
 | `G` | Light guide |
 
-The **Inland · Basics** chip (top right) switches between Inland and International rules,
-picks the deck (Basics → + Working vessels → Everything), sets the moonlight and the sea
-state (glassy calm → heavy; controls the waves and how much everything bobs), and resets
-your score. Score and settings are saved in your browser.
+The **Inland · Easy** chip (top right) switches between Inland and International rules, sets the
+difficulty, and resets your score. Score and settings are saved in your browser.
+
+**Difficulty:** *Easy*, *Medium* and *Hard* set everything at once, and a line underneath says what
+you get. *Fine-tune* opens the separate controls: the deck (Basics → + Working vessels → Everything),
+how common each vessel is, fog, distance, moonlight and sea state (glassy calm → heavy; controls the
+waves and how much everything bobs). Change any of them and the result is kept as *My mix*.
 
 **Distance:** *Near* keeps vessels within ~1.2 nm. *Far* puts them hull-down past your
 horizon (eye 3 m up, horizon ≈ 3.6 nm): the earth's curve hides the hull and the swell
 swallows the lowest lights now and then — a sidelight may blink out while she rolls.
-*Mixed* (default) does that a little under half the time. In fog or haze, *Far* means the edge of
+*Mixed* does that a little under half the time. In fog or haze, *Far* means the edge of
 what you can see. She is never put so far off that you can't make out the color of a light she is showing you.
 
 **Fog:** Clear, Haze (9 km), Fog (1.5 km). Lights dim and bloom, the
@@ -153,3 +156,9 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 
 ## v2.8.1
 - The pan to a new boat is gentler: she shows in about half a second and settles in about one. v2.7.3 had made it a little too quick.
+
+## v2.9
+- Difficulty: Easy, Medium and Hard set the vessels, traffic, fog, distance, moon and sea together. A line underneath says what each one gives you.
+- The separate controls are all still there, in a Fine-tune drawer. Changing one makes it "My mix", which is remembered while you try the others.
+- New visitors start on Easy. Anyone with saved settings keeps them, as My mix, with the drawer open.
+- Changing a setting no longer uses up one of the round's 10 vessels.

@@ -38,7 +38,7 @@
     </div>
   </header>
 
-  <div class="hint-bubble" id="settingsHint" role="status" hidden>Adjust the rules, fog, moon and sea here<button type="button" id="settingsHintClose" aria-label="Dismiss">✕</button></div>
+  <div class="hint-bubble" id="settingsHint" role="status" hidden>Set the difficulty, fog, moon and sea here<button type="button" id="settingsHintClose" aria-label="Dismiss">✕</button></div>
 
   <div class="popover" id="settings" role="dialog" aria-label="Settings" hidden>
     <div class="field">
@@ -48,6 +48,20 @@
         <button data-v="intl">International</button>
       </div>
     </div>
+    <div class="field">
+      <div class="field-label">Difficulty</div>
+      <div class="seg" data-setting="mode">
+        <button data-v="easy">Easy</button>
+        <button data-v="medium">Medium</button>
+        <button data-v="hard">Hard</button>
+        <button data-v="mine">My mix</button>
+      </div>
+      <div class="seg-sum" id="modeSum" role="status"></div>
+    </div>
+    <button type="button" class="drawer-btn" id="drawerBtn" aria-expanded="false" aria-controls="drawer">Fine-tune
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="drawer" id="drawer" hidden>
     <div class="field">
       <div class="field-label">Vessels</div>
       <div class="seg" data-setting="level">
@@ -87,6 +101,7 @@
     <div class="field">
       <div class="field-label">Sea <span class="field-hint" id="seaHint">moderate</span></div>
       <input type="range" id="seaRange" min="0" max="100" value="50" aria-label="Sea state: how rough the water is and how much everything bobs" />
+    </div>
     </div>
     <div class="field row">
       <button class="text-btn" id="resetBtn">Reset score</button>
