@@ -120,6 +120,14 @@
   // Meteorological visibility for each fog setting (meters).
   const FOG_VIS = { clear: Infinity, haze: 9000, fog: 1500 };
   NW.FOG_VIS = FOG_VIS; // the tests read it from here
+  // Roughly how far off vessels are under each pair of settings, in nautical miles: where about 8 in 10 of them fall, or
+  // one number where they hardly vary. Shown beside Distance. A test compares these with real rounds, so update them if placement changes.
+  const EXPECT_NM = {
+    clear: { near: [1], mixed: [2, 7], horizon: [4, 11] },
+    haze: { near: [1], mixed: [1, 5], horizon: [3, 6] },
+    fog: { near: [0.7], mixed: [0.7], horizon: [0.7] },
+  };
+  NW.EXPECT_NM = EXPECT_NM;
   // Link a rule label ("Rule 24(a), 24(e)", "Inland Rule 24(c)") to its place on the USCG amalgamated rules page.
   // Anchor ids on that page are case-sensitive: #Rule25 has a capital R, the rest are lower case.
   const RULES_URL = 'https://navcen.uscg.gov/navigation-rules-amalgamated';
@@ -431,6 +439,12 @@
         el('span', 'long', `${st.rules === 'inland' ? 'Inland' : 'International'} · ${LEVELS[st.level - 1]}`),
         el('span', 'short', `${st.rules === 'inland' ? 'Inland' : 'Intl'} · ${['Basic', 'Work', 'All'][st.level - 1]}`),
       );
+      const nm = EXPECT_NM[st.fog][st.range];
+      $('rangeHint').textContent = nm.length > 1 ? `${nm[0]} to ${nm[1]} nm` : `about ${nm[0]} nm`;
+      // In Fog, Near, Mixed and Far all come out the same, so don't offer a choice. The player's pick is kept for when it lifts.
+      const byFog = st.fog === 'fog';
+      document.querySelector('[data-setting="range"]').hidden = byFog;
+      $('rangeByFog').hidden = !byFog;
       this.$.moonRange.value = st.moon;
       this.$.moonHint.textContent = st.moon < 12 ? 'new moon' : st.moon < 45 ? 'dim' : st.moon < 75 ? 'half moon' : 'full moon';
       this.$.seaRange.value = st.sea;

@@ -145,3 +145,8 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 
 ## v2.7.4
 - Three fog settings instead of four: Clear, Haze and Fog. Thick is gone, and Fog is a little heavier (1.5 km visibility, was 2.5 km), so vessels in Fog are about 0.7 nm off. Anyone who had Thick saved gets Fog.
+
+## v2.8
+- The settings panel shows roughly how far off vessels will be, beside Distance. It changes with the fog.
+- Fog now sits above Distance in the panel, because it comes first: thicker air brings vessels closer.
+- In Fog the Distance buttons give way to "Set by the fog", because Near, Mixed and Far all came out the same there. Your choice comes back when the fog lifts.

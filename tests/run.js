@@ -126,6 +126,41 @@ test('distance modes respect Near, Far and the fog', {}, async (page) => {
   }
 });
 
+test('the range beside Distance matches real rounds, on every deck', {}, async (page) => {
+  const bad = await page.evaluate(() => {
+    const a = window.__nightwatch.app, bad = [];
+    for (const level of [1, 2, 3]) for (const [fog, modes] of Object.entries(window.NW.EXPECT_NM)) for (const [range, nm] of Object.entries(modes)) {
+      a.quiz.setPool(level, 'inland');
+      Object.assign(a.settings, { fog, range });
+      const d = [];
+      for (let i = 0; i < 1500; i++) { const q = a.quiz.newRound(); a.placeRound(q); d.push(q.dist / 1852); }
+      const lo = nm[0], hi = nm[nm.length - 1], slack = nm.length > 1 ? 0.5 : 0.3; // the panel rounds
+      const inside = d.filter((x) => x >= lo - slack && x <= hi + slack).length / d.length;
+      const below = d.filter((x) => x < (lo + hi) / 2).length / d.length;
+      if (inside < 0.75) bad.push(`${range}/${fog} deck ${level}: only ${Math.round(inside * 100)}% within ${nm.join(' to ')} nm`);
+      // A range far too wide would pass that, so both halves must really get used.
+      if (nm.length > 1 && (below < 0.05 || below > 0.95)) bad.push(`${range}/${fog} deck ${level}: ${nm.join(' to ')} nm is too wide`);
+    }
+    return bad;
+  });
+  assert.deepStrictEqual(bad, []);
+});
+
+test('Fog sets the distance, and your choice comes back when it lifts', { settings: { range: 'horizon' } }, async (page) => {
+  await page.click('#modeBtn');
+  const look = () => page.evaluate(() => ({
+    buttons: document.querySelector('[data-setting="range"]').offsetHeight > 0,
+    note: document.getElementById('rangeByFog').offsetHeight > 0,
+    hint: document.getElementById('rangeHint').textContent,
+    on: document.querySelector('[data-setting="range"] .on').textContent,
+  }));
+  assert.deepStrictEqual(await look(), { buttons: true, note: false, hint: '4 to 11 nm', on: 'Far' });
+  await page.click('[data-setting="fog"] [data-v="fog"]');
+  assert.deepStrictEqual(await look(), { buttons: false, note: true, hint: 'about 0.7 nm', on: 'Far' });
+  await page.click('[data-setting="fog"] [data-v="haze"]');
+  assert.deepStrictEqual(await look(), { buttons: true, note: false, hint: '3 to 6 nm', on: 'Far' });
+});
+
 test('a saved Thick fog, which no longer exists, becomes Fog', { settings: { fog: 'thick' } }, async (page) => {
   const s = await page.evaluate(() => {
     const { app, scene } = window.__nightwatch;
