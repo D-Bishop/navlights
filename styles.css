@@ -164,7 +164,6 @@ input[type="range"] { width: 100%; accent-color: var(--lamp); }
 }
 .meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; }
 .meta .spacer { flex: 1; }
-.meta .sep { opacity: 0.5; }
 #prompt { margin: 6px 0 12px; font: 500 21px/1.25 var(--serif); letter-spacing: 0.005em; }
 
 .options { display: grid; grid-template-columns: 1fr; gap: 6px; }  /* one column: order is unambiguous, 1 to 4 top to bottom */

@@ -72,6 +72,19 @@ test('questions are well formed (2,000 vessels, every deck)', {}, async (page) =
   assert.deepStrictEqual(bad, []);
 });
 
+test('question card does not say how many questions a vessel has', {}, async (page) => {
+  const r = await page.evaluate(() => {
+    const a = window.__nightwatch.app, out = {};
+    for (let i = 0; i < 200 && Object.keys(out).length < 2; i++) {
+      a.vesselCount = 0;
+      a.nextRound();
+      out[a.round.questions.length > 1 ? 'several' : 'one'] = document.querySelector('.meta').textContent.replace(/\s+/g, ' ').trim();
+    }
+    return out;
+  });
+  for (const k of ['one', 'several']) assert.match(r[k], /^Vessel 1 of 10 [\d.]+ nm · worth \d+ points$/, k);
+});
+
 test('distance modes respect Near, Far and the fog', {}, async (page) => {
   const r = await page.evaluate(() => {
     const a = window.__nightwatch.app, out = {};

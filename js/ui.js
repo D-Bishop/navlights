@@ -149,7 +149,7 @@
       this.metaTimer = 0;
 
       this.$ = {
-        card: $('card'), qCount: $('qCount'), qStep: $('qStep'), qRange: $('qRange'), prompt: $('prompt'),
+        card: $('card'), qCount: $('qCount'), qRange: $('qRange'), prompt: $('prompt'),
         options: $('options'), feedback: $('feedback'), verdict: $('verdict'), why: $('why'),
         reveal: $('reveal'), rvTitle: $('rvTitle'), rvRule: $('rvRule'), rvShows: $('rvShows'), rvTip: $('rvTip'),
         rvAlso: $('rvAlso'), rvLights: $('rvLights'), diagram: $('diagram'), next: $('nextBtn'), hint: $('hint'),
@@ -211,10 +211,8 @@
 
     renderQuestion() {
       const q = this.round.questions[this.qi];
-      const n = this.round.questions.length;
       this.answered = false;
       this.$.qCount.textContent = `Vessel ${this.vesselCount} of ${ROUND_VESSELS}`;
-      this.$.qStep.textContent = `Question ${this.qi + 1} of ${n}`;
       this.$.prompt.textContent = q.prompt;
       this.$.options.replaceChildren(...q.options.map((text, i) => {
         const b = el('button', 'opt');
