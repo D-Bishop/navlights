@@ -21,14 +21,14 @@ const out = path.resolve(__dirname, arg('out', 'shots'));
   const { page, close } = await open(browser, { width: 640, height: 400 });
   await page.addStyleTag({ content: 'body > *:not(canvas) { visibility: hidden !important; }' });
   const rows = [];
-  for (const fog of ['clear', 'haze', 'fog', 'thick']) for (const moon of [0, 15, 60]) {
+  for (const fog of ['clear', 'haze', 'fog']) for (const moon of [0, 15, 60]) {
     const cells = [];
     for (const sea of [5, 50, 100]) {
       const lights = await page.evaluate(({ fog, moon, sea, nm, beta, zoom, type }) => {
         const { scene, app } = window.__nightwatch;
         const cfg = window.NW.Vessels.CONFIGS.find((c) => c.title === type);
         if (!cfg) throw new Error('No vessel called: ' + type);
-        scene.fogK = 1 / { clear: Infinity, haze: 9000, fog: 2500, thick: 900 }[fog];
+        scene.fogK = 1 / window.NW.FOG_VIS[fog];
         scene.moon = moon / 100;
         scene.waves.scale = sea <= 50 ? 0.1 + 0.9 * (sea / 50) : 1 + (sea - 50) / 50;
         scene.zoom = zoom;

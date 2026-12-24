@@ -1,7 +1,7 @@
 # Night Watch: the log
 
 For whoever takes the next watch, human or AI. `README.md` says what the game does. This says why
-it is the way it is, what has already been tried, and what is still open. Last updated Dec 24, 2026 (v2.7.3).
+it is the way it is, what has already been tried, and what is still open. Last updated Dec 24, 2026 (v2.7.4).
 
 ## The point of the game
 
@@ -87,6 +87,7 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 | No question count on the card | "Question 1 of 1" meant she wasn't making way, so it gave away boats at anchor before you looked |
 | Distance and points hold still for each vessel | A ticking distance showed she was moving, and which way. A real radar would show that, but this quiz is about lights |
 | Starts at moon 15%, sea 50% | Dark but playable. A returning player's saved settings win |
+| Clear, Haze and Fog; no Thick | One less thing to choose. Fog went from 2.5 km to 1.5 km visibility to make up for it. Vessels are placed at 85% of the visibility, so thicker fog brings her closer but her lights look equally dim |
 | +/- zoom stays | Some screens and eyes need it to split two close lights |
 | "Far", not "Horizon" | Pairs with "Near", and stays true in fog |
 | Ko-fi for tips | No platform fee on tips when we compared it |
@@ -114,7 +115,7 @@ You need [Node.js](https://nodejs.org). From the repo folder:
     npm run shots     # rendering grid: open tests/shots/index.html
 
 `npm test` plays full rounds, checks scoring and distances, and simulates 20 minutes left running.
-`npm run shots` draws one vessel under 36 mixes of fog, moon and sea. Run it before and after a rendering change
+`npm run shots` draws one vessel under 27 mixes of fog, moon and sea. Run it before and after a rendering change
 and compare. Options: `--nm 4 --beta 50 --zoom 1 --out before`.
 
 The tests block GoatCounter, so they never affect the real visitor counts. They use software graphics in desktop

@@ -30,7 +30,7 @@ swallows the lowest lights now and then — a sidelight may blink out while she 
 *Mixed* (default) does that a little under half the time. In fog or haze, *Far* means the edge of
 what you can see. She is never put so far off that you can't make out the color of a light she is showing you.
 
-**Fog:** Clear, Haze (9 km), Fog (2.5 km), Thick (900 m). Lights dim and bloom, the
+**Fog:** Clear, Haze (9 km), Fog (1.5 km). Lights dim and bloom, the
 horizon and stars disappear, and vessels are kept close enough to see.
 
 **Points:** each correct answer scores its base value (identify 100, heading 50,
@@ -142,3 +142,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 
 ## v2.7.3
 - A new boat comes into view in about a third of a second instead of more than two. She now starts just out of sight and the view makes a short pan to her, rather than swinging round from far off.
+
+## v2.7.4
+- Three fog settings instead of four: Clear, Haze and Fog. Thick is gone, and Fog is a little heavier (1.5 km visibility, was 2.5 km), so vessels in Fog are about 0.7 nm off. Anyone who had Thick saved gets Fog.
