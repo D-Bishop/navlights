@@ -137,5 +137,11 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 - The question card no longer says "Question 1 of 2". A vessel at anchor has only one question, so "1 of 1" gave her away.
 - The distance and points on the card hold still for each vessel. The distance used to tick only if she was moving, which gave away stopped boats.
 
+## v2.7.2
+- Close-together lights stay separate in haze and fog: red over red reads as two lights, and a pilot boat's white no longer washes out the red below it.
+
+## v2.7.3
+- A new boat comes into view in about a third of a second instead of more than two. She now starts just out of sight and the view makes a short pan to her, rather than swinging round from far off.
+
 ## v2.7.4
 - Three fog settings instead of four: Clear, Haze and Fog. Thick is gone, and Fog is a little heavier (1.5 km visibility, was 2.5 km), so vessels in Fog are about 0.7 nm off. Anyone who had Thick saved gets Fog.
