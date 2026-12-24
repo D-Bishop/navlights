@@ -1,7 +1,7 @@
 # Night Watch: the log
 
 For whoever takes the next watch, human or AI. `README.md` says what the game does. This says why
-it is the way it is, what has already been tried, and what is still open. Last updated Dec 24, 2026 (v2.9).
+it is the way it is, what has already been tried, and what is still open. Last updated Dec 24, 2026 (v2.9.1).
 
 ## The point of the game
 
@@ -92,6 +92,8 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 | Easy, Medium and Hard on top, separate controls in a drawer | Newcomers face one choice; David keeps every control. Any change becomes "My mix", which is remembered. `PRESETS` in `ui.js` holds the values; the moon and sea numbers are first guesses |
 | Hard is Far with Haze, not Fog | Fog brings vessels in close, so "far and foggy" can't happen. Hard also uses an even mix, because realistic traffic deals a rare vessel only about 1 time in 60 |
 | A settings change replaces an unfinished vessel | It used to count as a new one, so trying settings used up the round |
+| Next sits below the scrolling part of the card | It used to scroll away with the text, so in short windows and on phones it was out of sight after nearly every answer. Only `.card-body` scrolls now |
+| Tighter card under 480 px tall, still one column | All four answers fit on a phone on its side. Two columns would fit more easily but the order confused people. The About link gives way first; it is in the settings panel too |
 | +/- zoom stays | Some screens and eyes need it to split two close lights |
 | "Far", not "Horizon" | Pairs with "Near", and stays true in fog |
 | Ko-fi for tips | No platform fee on tips when we compared it |
@@ -103,6 +105,7 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 
 ## Known rough edges
 
+- A phone on its side leaves only a thin strip of sea between the top bar and the card. Upright is better. Putting the card beside the sea would fix it.
 - "Best streak" on the recap is the all-time best, though it sits next to that round's points.
 - `ui.js` does too much. Move the recap, About and guide out when next working there. No rewrite.
 - `navlights.zip` in the root is a leftover upload and can go.

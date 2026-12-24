@@ -182,7 +182,7 @@
       this.vesselCount = 0;
 
       this.$ = {
-        card: $('card'), qCount: $('qCount'), qRange: $('qRange'), prompt: $('prompt'),
+        card: $('card'), body: $('cardBody'), qCount: $('qCount'), qRange: $('qRange'), prompt: $('prompt'),
         options: $('options'), feedback: $('feedback'), verdict: $('verdict'), why: $('why'),
         reveal: $('reveal'), rvTitle: $('rvTitle'), rvRule: $('rvRule'), rvShows: $('rvShows'), rvTip: $('rvTip'),
         rvAlso: $('rvAlso'), rvLights: $('rvLights'), diagram: $('diagram'), next: $('nextBtn'), hint: $('hint'),
@@ -259,7 +259,7 @@
       this.$.feedback.hidden = true;
       this.$.next.hidden = true;
       this.$.hint.hidden = false;
-      this.$.card.scrollTop = 0;
+      this.$.body.scrollTop = 0;
       this.updateMeta();
     }
 
@@ -312,8 +312,15 @@
       this.$.next.textContent = last ? (this.vesselCount >= ROUND_VESSELS ? 'See results →' : 'Next vessel →') : 'Next question →';
       this.$.next.hidden = false;
       this.$.next.focus({ preventScroll: true });
-      // Bring the verdict (and the reveal under it) into view inside the card.
-      if (last) requestAnimationFrame(() => this.$.card.scrollTo({ top: Math.max(0, this.$.feedback.offsetTop - 14), behavior: 'smooth' }));
+      requestAnimationFrame(() => this.showVerdict(last));
+    }
+
+    // Bring the verdict into view inside the card: at the top when the reveal follows it, otherwise only as far as
+    // it takes to read it, so your answer stays in view above.
+    showVerdict(last) {
+      const { body, feedback } = this.$;
+      const top = feedback.offsetTop - 14, needed = feedback.offsetTop + feedback.offsetHeight + 14 - body.clientHeight;
+      body.scrollTo({ top: Math.max(0, last ? top : Math.min(top, needed)), behavior: 'smooth' });
     }
 
     next() {
