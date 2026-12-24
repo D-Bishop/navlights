@@ -384,15 +384,24 @@ const outOfView = (page) => page.evaluate(() => {
       if (!last) a.next();
     });
   }
-  const zoom = document.getElementById('zoomOut').getBoundingClientRect(), card = a.$.card.getBoundingClientRect();
-  if (zoom.bottom > card.top && zoom.left < card.right) bad.add('zoom buttons');
   return [...bad];
 });
 for (const [name, width, height] of [['short window', 1280, 560], ['phone', 390, 664], ['small phone', 375, 553], ['phone on its side', 844, 340], ['small phone on its side', 667, 331]]) {
-  test(`${name} (${width} x ${height}): answers, verdict, Next and zoom all in view`, { width, height }, async (page) => {
+  test(`${name} (${width} x ${height}): answers, verdict and Next all in view`, { width, height }, async (page) => {
     assert.deepStrictEqual(await outOfView(page), []);
   });
 }
+
+test('zoom: no buttons on screen; the wheel and the + and - keys still work', {}, async (page) => {
+  const zoom = () => page.evaluate(() => window.__nightwatch.scene.zoom);
+  assert.strictEqual(await page.locator('#zoomIn, #zoomOut').count(), 0);
+  await page.keyboard.press('+');
+  assert.ok(Math.abs((await zoom()) - 0.65) < 1e-9, '+ should zoom in');
+  await page.keyboard.press('-');
+  assert.ok(Math.abs((await zoom()) - 0.5) < 1e-9, '- should zoom back out');
+  await page.evaluate(() => document.body.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true })));
+  assert.ok((await zoom()) > 0.5, 'scrolling up should zoom in');
+});
 
 (async () => {
   const browser = await launch();

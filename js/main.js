@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const NW = window.NW;
-  NW.VERSION = '2.9.1';
+  NW.VERSION = '2.9.2';
   // Google Form for feedback; leave empty to hide the "Send feedback" button in the About panel.
   NW.LINKS = { feedback: 'https://forms.gle/NVXRCZa5VhsVQuW59' };
 
