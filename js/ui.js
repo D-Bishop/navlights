@@ -7,7 +7,6 @@
   const V = NW.Vessels;
   const DEG = Math.PI / 180;
   const LS_KEY = 'nightwatch.v1';
-  const LEVELS = ['Basics', 'Working', 'Everything'];
 
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => {
@@ -137,6 +136,25 @@
     if (!m) return RULES_URL;
     return RULES_URL + (m[1] === '25' ? '#Rule25' : '#rule' + m[1]);
   };
+  // What each difficulty sets. Hard uses Haze, not Fog, because fog brings vessels in close. It uses an even mix because
+  // realistic traffic would hardly ever deal the rare vessels. Rules aren't here: they depend on where you sail.
+  const PRESETS = {
+    easy: { level: 1, traffic: 'real', fog: 'clear', range: 'near', moon: 50, sea: 25 },
+    medium: { level: 2, traffic: 'real', fog: 'clear', range: 'mixed', moon: 15, sea: 50 },
+    hard: { level: 3, traffic: 'even', fog: 'haze', range: 'horizon', moon: 0, sea: 75 },
+  };
+  const MODE_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard', mine: 'My mix' };
+  const TUNED = Object.keys(PRESETS.easy); // the settings a difficulty covers
+  const pickTuned = (st) => Object.fromEntries(TUNED.map((k) => [k, st[k]]));
+  const moonName = (v) => (v < 12 ? 'new moon' : v < 45 ? 'dim' : v < 75 ? 'half moon' : 'full moon');
+  // One plain line saying what the current settings give you, so a difficulty never hides why it is hard.
+  const describe = (st) => [
+    ['Common vessels', 'Common and working vessels', 'Every kind of vessel'][st.level - 1] + (st.traffic === 'even' ? ', evenly mixed' : ''),
+    st.fog === 'fog' ? 'close in fog' : { near: 'close', mixed: 'near and far', horizon: 'far off' }[st.range] + (st.fog === 'haze' ? ' in haze' : ' in clear air'),
+    moonName(st.moon) === 'dim' ? 'dim moon' : moonName(st.moon),
+    seaName(st.sea) + (st.sea < 38 ? '' : ' sea'),
+  ].join(', ');
+
   const ROUND_VESSELS = 10; // vessels per round; the recap follows the last one
   const pointsFor = (kind, nm) => Math.max(5, Math.round((BASE_POINTS[kind] * rangeMult(nm)) / 5) * 5);
 
@@ -146,8 +164,14 @@
       this.scene = scene;
       const saved = load();
       this._gcq = [];
-      this.settings = Object.assign({ rules: 'inland', level: 1, moon: 15, sea: 50, range: 'mixed', fog: 'clear', traffic: 'real' }, saved.settings);
+      // `mode` is the chosen difficulty and `mine` the player's own mix. New visitors start on Easy. Settings saved before
+      // v2.9 have no mode: they become My mix, unchanged, with the drawer open so the familiar controls are in view.
+      this.settings = saved.settings
+        ? Object.assign({ rules: 'inland', ...PRESETS.medium, level: 1, mode: 'mine', drawer: !saved.settings.mode }, saved.settings)
+        : { rules: 'inland', ...PRESETS.easy, mode: 'easy', drawer: false };
       if (!(this.settings.fog in FOG_VIS)) this.settings.fog = 'fog'; // saved before v2.7.4, when there was also a Thick
+      if (PRESETS[this.settings.mode]) Object.assign(this.settings, PRESETS[this.settings.mode]);
+      else { this.settings.mode = 'mine'; this.settings.mine = pickTuned(this.settings); }
       this.stats = Object.assign({ answered: 0, correct: 0, streak: 0, best: 0, points: 0, history: [] }, saved.stats);
       if (!Array.isArray(this.stats.history)) this.stats.history = [];
       this.game = { asked: 0, correct: 0, points: 0, missed: new Map() };
@@ -436,9 +460,12 @@
         seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(st[key])));
       });
       this.$.modeLabel.replaceChildren(
-        el('span', 'long', `${st.rules === 'inland' ? 'Inland' : 'International'} · ${LEVELS[st.level - 1]}`),
-        el('span', 'short', `${st.rules === 'inland' ? 'Inland' : 'Intl'} · ${['Basic', 'Work', 'All'][st.level - 1]}`),
+        el('span', 'long', `${st.rules === 'inland' ? 'Inland' : 'International'} · ${MODE_NAMES[st.mode]}`),
+        el('span', 'short', `${st.rules === 'inland' ? 'Inland' : 'Intl'} · ${MODE_NAMES[st.mode]}`),
       );
+      $('modeSum').textContent = describe(st);
+      $('drawer').hidden = !st.drawer;
+      $('drawerBtn').setAttribute('aria-expanded', String(!!st.drawer));
       const nm = EXPECT_NM[st.fog][st.range];
       $('rangeHint').textContent = nm.length > 1 ? `${nm[0]} to ${nm[1]} nm` : `about ${nm[0]} nm`;
       // In Fog, Near, Mixed and Far all come out the same, so don't offer a choice. The player's pick is kept for when it lifts.
@@ -446,7 +473,7 @@
       document.querySelector('[data-setting="range"]').hidden = byFog;
       $('rangeByFog').hidden = !byFog;
       this.$.moonRange.value = st.moon;
-      this.$.moonHint.textContent = st.moon < 12 ? 'new moon' : st.moon < 45 ? 'dim' : st.moon < 75 ? 'half moon' : 'full moon';
+      this.$.moonHint.textContent = moonName(st.moon);
       this.$.seaRange.value = st.sea;
       this.$.seaHint.textContent = seaName(st.sea);
     }
@@ -454,15 +481,46 @@
     changeSetting(key, value) {
       if (key === 'level') value = Number(value);
       if (this.settings[key] === value) return;
+      if (key === 'mode') { this.changeMode(value); return; }
       this.settings[key] = value;
+      if (key !== 'rules') this.keepAsMine();
+      this.applyToGame();
+      this.redeal();
+    }
+
+    changeMode(mode) {
+      const st = this.settings, before = JSON.stringify(pickTuned(st));
+      st.mode = mode;
+      if (mode === 'mine' && !st.mine) { st.mine = pickTuned(st); st.drawer = true; } // first time: start from here, with the controls in view
+      Object.assign(st, PRESETS[mode] || st.mine);
+      this.applyToGame();
+      if (JSON.stringify(pickTuned(st)) !== before) this.redeal();
+    }
+
+    // Changing any single control makes the settings the player's own.
+    keepAsMine() {
+      this.settings.mode = 'mine';
+      this.settings.mine = pickTuned(this.settings);
+    }
+
+    // Save the settings and pass them on to the scene, the quiz and the panel.
+    applyToGame() {
+      const st = this.settings;
       this.persist();
+      this.scene.moon = st.moon / 100;
+      this.scene.waves.scale = seaScale(st.sea);
+      this.scene.fogK = 1 / FOG_VIS[st.fog];
+      this.quiz.setTraffic(st.traffic);
+      this.quiz.setPool(st.level, st.rules);
+      this.buildGuide();
       this.applySettingsUI();
-      this.scene.fogK = 1 / FOG_VIS[this.settings.fog];
-      if (key === 'traffic') this.quiz.setTraffic(value);
-      if (key === 'rules' || key === 'level') {
-        this.quiz.setPool(this.settings.level, this.settings.rules);
-        this.buildGuide();
-      }
+    }
+
+    // A new vessel to suit new settings. She takes the place of an unfinished one, so trying settings doesn't use up the round.
+    redeal() {
+      const finished = this.answered && this.qi === this.round.questions.length - 1;
+      if (finished && this.vesselCount >= ROUND_VESSELS) return; // the results come next; new settings start with the next round
+      if (!finished) this.vesselCount--;
       this.nextRound();
     }
 
@@ -585,16 +643,23 @@
       });
       this.$.moonRange.addEventListener('input', () => {
         this.settings.moon = Number(this.$.moonRange.value);
+        this.keepAsMine();
         this.scene.moon = this.settings.moon / 100;
         this.applySettingsUI();
       });
       this.$.moonRange.addEventListener('change', () => this.persist());
       this.$.seaRange.addEventListener('input', () => {
         this.settings.sea = Number(this.$.seaRange.value);
+        this.keepAsMine();
         this.scene.waves.scale = seaScale(this.settings.sea);
         this.applySettingsUI();
       });
       this.$.seaRange.addEventListener('change', () => this.persist());
+      $('drawerBtn').addEventListener('click', () => {
+        this.settings.drawer = !this.settings.drawer;
+        this.persist();
+        this.applySettingsUI();
+      });
       $('resetBtn').addEventListener('click', () => {
         this.stats = { answered: 0, correct: 0, streak: 0, best: 0, points: 0, history: [] };
         this.game = { asked: 0, correct: 0, points: 0, missed: new Map() };
