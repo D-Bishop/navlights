@@ -20,8 +20,8 @@
   const seaGlint = (sc) => { const t = clamp((sc - 0.3) / 0.7, 0, 1); return 5 + 50 * t * t * (3 - 2 * t); };
 
   const AZ_MAX = 0.65;  // vessels appear within this many radians of dead ahead
-  const PAN_W = 5;      // how briskly the view moves to a new vessel (higher is quicker)
-  const PAN_TIME = 2;   // seconds until the view goes back to its gentle pace
+  const PAN_W = 3;      // how briskly the view moves to a new vessel (higher is quicker)
+  const PAN_TIME = 3;   // seconds until the view goes back to its gentle pace
   const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const lerp = (a, b, t) => a + (b - a) * t;
