@@ -146,10 +146,9 @@
       this.quiz.setPool(this.settings.level, this.settings.rules);
       this.quiz.setTraffic(this.settings.traffic);
       this.vesselCount = 0;
-      this.metaTimer = 0;
 
       this.$ = {
-        card: $('card'), qCount: $('qCount'), qStep: $('qStep'), qRange: $('qRange'), prompt: $('prompt'),
+        card: $('card'), qCount: $('qCount'), qRange: $('qRange'), prompt: $('prompt'),
         options: $('options'), feedback: $('feedback'), verdict: $('verdict'), why: $('why'),
         reveal: $('reveal'), rvTitle: $('rvTitle'), rvRule: $('rvRule'), rvShows: $('rvShows'), rvTip: $('rvTip'),
         rvAlso: $('rvAlso'), rvLights: $('rvLights'), diagram: $('diagram'), next: $('nextBtn'), hint: $('hint'),
@@ -177,6 +176,8 @@
       this.qi = 0;
       this.vesselCount++;
       this.scene.show(this.round);
+      // Held for the whole vessel: a distance that ticks says she's moving, and which way.
+      this.nm = this.scene.rangeNm();
       this.$.reveal.hidden = true;
       this.renderQuestion();
     }
@@ -211,10 +212,8 @@
 
     renderQuestion() {
       const q = this.round.questions[this.qi];
-      const n = this.round.questions.length;
       this.answered = false;
       this.$.qCount.textContent = `Vessel ${this.vesselCount} of ${ROUND_VESSELS}`;
-      this.$.qStep.textContent = `Question ${this.qi + 1} of ${n}`;
       this.$.prompt.textContent = q.prompt;
       this.$.options.replaceChildren(...q.options.map((text, i) => {
         const b = el('button', 'opt');
@@ -237,7 +236,7 @@
       this.answered = true;
       const ok = i === q.correct;
       const s = this.stats;
-      const nm = this.scene.rangeNm();
+      const nm = this.nm;
       const pts = ok ? pointsFor(q.kind, nm) : 0;
       this.dismissHint();
       this.track(q, ok, nm);
@@ -386,14 +385,12 @@
     }
 
     updateMeta() {
-      const nm = this.scene.rangeNm();
+      const nm = this.nm;
       const q = this.round && this.round.questions[this.qi];
       this.$.qRange.textContent = nm ? `${nm.toFixed(2)} nm` + (q ? ` · worth ${pointsFor(q.kind, nm)} points` : '') : '';
     }
 
     tick(dt) {
-      this.metaTimer += dt;
-      if (this.metaTimer > 0.5) { this.metaTimer = 0; this.updateMeta(); }
       // Count the points display up toward the real total.
       const target = this.stats.points;
       if (this.shownPoints !== target) {

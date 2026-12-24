@@ -132,3 +132,7 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 - Reflections in a moderate sea are now a wide column of broken flashes; before, they had all but vanished. A calm still gives a tidy streak, and a heavy sea a faint scatter.
 - Vessels are kept close enough that every light they show you is bright enough to tell its color, in clear air, haze and fog. Some Far and hazy rounds are nearer than before, so they are worth fewer points.
 - Faint lights are drawn slightly brighter.
+
+## v2.7.1
+- The question card no longer says "Question 1 of 2". A vessel at anchor has only one question, so "1 of 1" gave her away.
+- The distance and points on the card hold still for each vessel. The distance used to tick only if she was moving, which gave away stopped boats.

@@ -1,7 +1,7 @@
 # Night Watch: the log
 
 For whoever takes the next watch, human or AI. `README.md` says what the game does. This says why
-it is the way it is, what has already been tried, and what is still open. Last updated Dec 23, 2026 (v2.7).
+it is the way it is, what has already been tried, and what is still open. Last updated Dec 24, 2026 (v2.7.1).
 
 ## The point of the game
 
@@ -77,6 +77,8 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 | Points = base (100 identify, 50 others) x (1 + nm, capped at 6) | The cap stops one far ship swamping a session |
 | Difficulty bonus for fog, haze, moon and sea: later | Needed before any leaderboard, not before launch |
 | Answers in one column, 1 to 4 from the top | The two-column order was confusing |
+| No question count on the card | "Question 1 of 1" meant she wasn't making way, so it gave away boats at anchor before you looked |
+| Distance and points hold still for each vessel | A ticking distance showed she was moving, and which way. A real radar would show that, but this quiz is about lights |
 | Starts at moon 15%, sea 50% | Dark but playable. A returning player's saved settings win |
 | +/- zoom stays | Some screens and eyes need it to split two close lights |
 | "Far", not "Horizon" | Pairs with "Near", and stays true in fog |
