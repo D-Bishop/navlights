@@ -160,15 +160,21 @@ input[type="range"] { width: 100%; accent-color: var(--lamp); }
   transform: translateX(-50%);
   width: min(780px, calc(100% - 32px));
   max-height: min(62vh, 640px);
-  overflow-y: auto;
-  padding: 16px 20px 16px;
+  display: flex; flex-direction: column;
   border-radius: var(--radius);
   background: var(--panel);
   border: 1px solid var(--line);
   backdrop-filter: blur(16px) saturate(1.2);
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-  scrollbar-width: thin;
+}
+/* Only this part scrolls. The button row sits below it, so Next is always in view. The bottom padding fades out,
+   which cuts text off softly where there is more to read. */
+.card-body {
+  position: relative; min-height: 0; overflow-y: auto; scrollbar-width: thin;
+  padding: 16px 20px 14px;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 14px), transparent);
 }
 .meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; }
 .meta .spacer { flex: 1; }
@@ -221,7 +227,7 @@ input[type="range"] { width: 100%; accent-color: var(--lamp); }
 .diagram canvas { width: 200px; height: 200px; }
 .diagram figcaption { font-size: 11.5px; color: var(--muted); text-align: center; }
 
-.actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; padding: 0 20px 16px; }
 .hint { font-size: 12px; color: var(--muted); }
 .primary {
   border: 0; border-radius: 11px; padding: 10px 18px; font-weight: 600; cursor: pointer;
@@ -290,7 +296,9 @@ input[type="range"] { width: 100%; accent-color: var(--lamp); }
   #modeLabel .long { display: none; }
   #modeLabel .short { display: inline; }
   .topbar { padding-left: 16px; padding-right: 16px; }
-  .card { width: calc(100% - 24px); padding: 13px 14px; max-height: 58vh; bottom: max(12px, env(safe-area-inset-bottom)); }
+  .card { width: calc(100% - 24px); max-height: 58vh; bottom: max(12px, env(safe-area-inset-bottom)); }
+  .card-body { padding: 13px 14px 14px; }
+  .actions { padding: 0 14px 13px; }
   #prompt { font-size: 18px; margin-bottom: 10px; }
   .options { grid-template-columns: 1fr; gap: 6px; }
   .opt { padding: 9px 11px; min-height: 44px; }
@@ -305,6 +313,26 @@ input[type="range"] { width: 100%; accent-color: var(--lamp); }
   .brand-name { display: none; }
   .stats .stat:nth-child(2) { display: none; }
   .stat span { font-size: 9.5px; }
+}
+@media (max-width: 720px) and (max-height: 600px) {
+  .about-link { display: none; }  /* room for the answers; About is in the settings panel too */
+  .actions { justify-content: flex-end; padding-bottom: 0; }
+  .primary { margin-bottom: 13px; }
+}
+/* A phone on its side: tighten the card so all four answers fit without covering more of the sea. */
+@media (max-height: 480px) {
+  .card { max-height: max(58vh, min(212px, 100vh - 118px)); bottom: max(8px, env(safe-area-inset-bottom)); }
+  .card-body { padding-top: 9px; padding-bottom: 10px; }
+  #prompt { font-size: 17px; margin: 0 0 6px; }
+  .options { clear: both; gap: 4px; }
+  .opt { padding: 4px 11px; min-height: 34px; line-height: 1.3; }
+  .hint, .about-link { display: none; }
+  .actions { justify-content: flex-end; padding-bottom: 0; }
+  .primary { padding: 7px 18px; margin-bottom: 9px; }
+  .zoom { top: 64px; transform: none; grid-auto-flow: column; }  /* clear of the card */
+}
+@media (max-height: 480px) and (min-width: 500px) {
+  .meta { float: right; margin: 3px 0 0 12px; }  /* one line with the question */
 }
 @media (prefers-reduced-motion: reduce) {
   .stat b.bump { animation: none; }

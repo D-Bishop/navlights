@@ -362,6 +362,38 @@ test('phone size: nothing runs off the side, all four answers on screen', { widt
   assert.ok(Math.max(...r.bottoms) <= 780, 'an answer is below the bottom of the screen');
 });
 
+// Plays vessels at one window size and lists anything the player needs but can't see.
+const outOfView = (page) => page.evaluate(() => {
+  const { app: a } = window.__nightwatch, body = a.$.body, bad = new Set();
+  body.scrollTo = (o) => { body.scrollTop = o.top; }; // no smooth scrolling, so positions are final
+  const seen = (e) => {
+    const r = e.getBoundingClientRect(), box = (body.contains(e) ? body : a.$.card).getBoundingClientRect();
+    return r.height > 0 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.bottom <= window.innerHeight;
+  };
+  a.quiz.setPool(3, 'inland');
+  for (let i = 0; i < 60; i++) {
+    a.vesselCount = 0;
+    a.nextRound();
+    a.round.questions.forEach((q, k) => {
+      const last = k === a.round.questions.length - 1;
+      if (![...a.$.options.children].every(seen)) bad.add('an answer');
+      a.answer(i % 2 ? q.correct : (q.correct + 1) % q.options.length);
+      a.showVerdict(last);
+      if (!seen(a.$.next)) bad.add('Next');
+      if (!seen(a.$.verdict)) bad.add('the verdict');
+      if (!last) a.next();
+    });
+  }
+  const zoom = document.getElementById('zoomOut').getBoundingClientRect(), card = a.$.card.getBoundingClientRect();
+  if (zoom.bottom > card.top && zoom.left < card.right) bad.add('zoom buttons');
+  return [...bad];
+});
+for (const [name, width, height] of [['short window', 1280, 560], ['phone', 390, 664], ['small phone', 375, 553], ['phone on its side', 844, 340], ['small phone on its side', 667, 331]]) {
+  test(`${name} (${width} x ${height}): answers, verdict, Next and zoom all in view`, { width, height }, async (page) => {
+    assert.deepStrictEqual(await outOfView(page), []);
+  });
+}
+
 (async () => {
   const browser = await launch();
   let failed = 0;

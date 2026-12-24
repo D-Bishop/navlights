@@ -162,3 +162,7 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 - The separate controls are all still there, in a Fine-tune drawer. Changing one makes it "My mix", which is remembered while you try the others.
 - New visitors start on Easy. Anyone with saved settings keeps them, as My mix, with the drawer open.
 - Changing a setting no longer uses up one of the round's 10 vessels.
+
+## v2.9.1
+- The Next button stays in view after every answer. In short windows and on phones it used to slip below the visible part of the card.
+- On a phone held sideways, all four answers fit on screen.
