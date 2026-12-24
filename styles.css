@@ -151,9 +151,6 @@ body.no-webgl .nogl {
 .seg-note { padding: 10px 12px; border-radius: 11px; border: 1px dashed var(--line-2); font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 input[type="range"] { width: 100%; accent-color: var(--lamp); }
 
-/* ---------------------------------------------------------------- zoom */
-.zoom { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); display: grid; gap: 8px; }
-
 /* ---------------------------------------------------------------- quiz card */
 .card {
   position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom));
@@ -306,7 +303,6 @@ input[type="range"] { width: 100%; accent-color: var(--lamp); }
   .hint { display: none; }
   .reveal { grid-template-columns: 1fr; }
   .diagram canvas { width: 170px; height: 170px; }
-  .zoom { top: auto; bottom: auto; top: 76px; transform: none; right: 16px; grid-auto-flow: column; }
   .popover { left: 16px; right: 16px; width: auto; }
 }
 @media (max-width: 460px) {
@@ -329,7 +325,6 @@ input[type="range"] { width: 100%; accent-color: var(--lamp); }
   .hint, .about-link { display: none; }
   .actions { justify-content: flex-end; padding-bottom: 0; }
   .primary { padding: 7px 18px; margin-bottom: 9px; }
-  .zoom { top: 64px; transform: none; grid-auto-flow: column; }  /* clear of the card */
 }
 @media (max-height: 480px) and (min-width: 500px) {
   .meta { float: right; margin: 3px 0 0 12px; }  /* one line with the question */

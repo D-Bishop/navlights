@@ -1,7 +1,7 @@
 # Night Watch: the log
 
 For whoever takes the next watch, human or AI. `README.md` says what the game does. This says why
-it is the way it is, what has already been tried, and what is still open. Last updated Dec 24, 2026 (v2.9.1).
+it is the way it is, what has already been tried, and what is still open. Last updated Dec 24, 2026 (v2.9.2).
 
 ## The point of the game
 
@@ -94,7 +94,7 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 | A settings change replaces an unfinished vessel | It used to count as a new one, so trying settings used up the round |
 | Next sits below the scrolling part of the card | It used to scroll away with the text, so in short windows and on phones it was out of sight after nearly every answer. Only `.card-body` scrolls now |
 | Tighter card under 480 px tall, still one column | All four answers fit on a phone on its side. Two columns would fit more easily but the order confused people. The About link gives way first; it is in the settings panel too |
-| +/- zoom stays | Some screens and eyes need it to split two close lights |
+| No zoom buttons; the wheel and the + and - keys still zoom | David found the buttons did so little that they seemed disconnected: each press spread the lights 30%, but the dots never grow. The cost: a touch screen has no zoom to split two close lights. A one-button binoculars view, with a real-world penalty, is on the to-do sheet for later |
 | "Far", not "Horizon" | Pairs with "Near", and stays true in fog |
 | Ko-fi for tips | No platform fee on tips when we compared it |
 | Google Form for feedback | Most sailors have no GitHub account; the form points to Issues for those who do |

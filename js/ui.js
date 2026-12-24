@@ -680,8 +680,6 @@
       this.$.about.addEventListener('click', (e) => { if (e.target === this.$.about) this.toggleAbout(false); });
       $('guideClose').addEventListener('click', () => this.toggleGuide(false));
       this.$.guide.addEventListener('click', (e) => { if (e.target === this.$.guide) this.toggleGuide(false); });
-      $('zoomIn').addEventListener('click', () => this.zoomBy(1.3));
-      $('zoomOut').addEventListener('click', () => this.zoomBy(1 / 1.3));
       window.addEventListener('wheel', (e) => {
         if (e.target.closest('.card, .modal, .popover')) return;
         this.zoomBy(Math.exp(-e.deltaY * 0.0015));

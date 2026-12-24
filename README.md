@@ -16,7 +16,7 @@ Either:
 | --- | --- |
 | `1`–`4` | Answer |
 | `Enter` / `Space` / `→` | Next question / next vessel |
-| `+` / `−` or scroll | Binocular zoom |
+| `+` / `−` or scroll | Zoom |
 | `G` | Light guide |
 
 The **Inland · Easy** chip (top right) switches between Inland and International rules, sets the
@@ -166,3 +166,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 ## v2.9.1
 - The Next button stays in view after every answer. In short windows and on phones it used to slip below the visible part of the card.
 - On a phone held sideways, all four answers fit on screen.
+
+## v2.9.2
+- The + and − zoom buttons are gone from the screen. Scrolling and the `+` / `−` keys still zoom.
