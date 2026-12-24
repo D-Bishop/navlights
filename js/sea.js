@@ -135,6 +135,30 @@ float fbm(vec2 p) {
   return s;
 }
 
+// Which wavelet a patch of sea belongs to, and which way that wavelet leans right now.
+// Cells are laid out around the observer: about 0.45 m wide and 1.1 m deep up close (a wide, flat dash
+// when seen at a low angle), and never finer than the screen can show farther out.
+// Returns the tilt (toward the viewer, sideways) in units of the local roughness, and a fade toward its ends.
+vec3 wavelet(float az, float t) {
+  float pa = exp2(floor(log2(uPixAng) + 0.5));    // steps, so a slow zoom does not make the cells crawl
+  float a = pa * 1.8, L = 1.1, y = 3.0 / t;        // y: angle below the horizon
+  float s = sqrt(L / (3.0 * a));
+  float v = atan(y * s) / sqrt(a * L / 3.0);
+  float row = floor(v);
+  float yr = tan(min((row + 0.5) * sqrt(a * L / 3.0), 1.5)) / s;
+  float wide = max(0.45 * yr / 3.0, pa * 3.5);
+  float u = az / wide + hash12(vec2(row, 3.7)) * 61.0;
+  float cu = floor(u);
+  vec2 h1 = hash22(vec2(cu, row)), h2 = hash22(vec2(cu + 57.0, row + 13.0));
+  vec2 f = abs(vec2(u - cu, v - row) - 0.5) * 2.0;
+  float edge = f.x * f.x + 0.5 * f.y * f.y;        // the wavelet's face curves away at its ends
+  float tm = uTime * (0.8 + 0.9 * h2.x);
+  vec2 g = sin(tm + h1 * 6.2832) + sin(tm * 1.37 + h2.yx * 6.2832);
+  g.y += edge * (h1.x < 0.5 ? -0.5 : 0.5);
+  float fx2 = f.x * f.x;
+  return vec3(g, 1.25 * (1.0 - fx2 * fx2));
+}
+
 vec3 stars(vec3 d, float az, float e) {
   float el = asin(clamp(d.y, -1.0, 1.0));
   float cs = 0.0042;
@@ -231,33 +255,35 @@ void main() {
     vec3 deep = vec3(0.0005, 0.0010, 0.0014) * (0.2 + uMoon);
     col = mix(deep, skyR, fres);
 
-    // Glitter from each navigation light.
+    // Glitter from each navigation light. As the sea builds, more of the roughness is carried by separate
+    // wavelets, each flashing when it happens to lean the right way, so the path breaks into dashes
+    // and does not smear into an even glow. The rest (sub) stays as blur within each wavelet.
     vec3 glit = vec3(0.0);
-    float sF = sqrt(varF), sL = sqrt(varL);
+    float split = smoothstep(0.2, 1.0, uSea) * mix(0.88, 0.6, smoothstep(200.0, 3000.0, t));
+    vec3 wl = wavelet(az, t);
+    vec2 sg = g + wl.xy * sqrt(vec2(varF, varL) * split);
+    float vF = varF * (1.0 - split), vL = varL * (1.0 - split);
+    float sF = sqrt(vF), sL = sqrt(vL);
+    // At a low angle the crests hide most of the faces behind them, so brightness levels off near the horizon.
+    float chop = smoothstep(0.1, 0.6, uSea);
+    float graze = mix(vy, max(vy, 0.4 * sqrt(varF)), chop);
     for (int i = 0; i < NLIGHTS; i++) {
       if (i >= uNL) break;
       vec3 Lv = uLPos[i] - P;
       float r2 = dot(Lv, Lv);
       Lv *= inversesqrt(r2);
       vec3 H = normalize(V + Lv);
-      vec2 dl = -H.xz / H.y - g;
+      vec2 dl = -H.xz / H.y - sg;
       float a = dot(dl, fh), b = dot(dl, rh);
-      float p = exp(-0.5 * (a * a / varF + b * b / varL)) / (6.2831853 * sF * sL);
+      float p = exp(-0.5 * (a * a / vF + b * b / vL)) / (6.2831853 * sF * sL);
       float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(V, H), 0.0, 1.0), 5.0);
       float hy2 = H.y * H.y;
-      glit += uLCol[i] * (p * F / (4.0 * vy * hy2 * hy2 * r2));
+      // In a chop, keep the water right under her from drawing a hard bright bar along the waterline.
+      float bar = mix(1.0, r2 / (r2 + 40000.0), chop);
+      glit += uLCol[i] * (bar * p * F / (4.0 * graze * hy2 * hy2 * r2));
     }
     // Soft-clip so the glitter keeps its color and never outshines the lights themselves.
-    // In a seaway the path is a scatter of short-lived flashes from individual wave facets, not a
-    // smooth glow: modulate with speckle (mean 1) that grows with sea state and fades with range.
-    float spark = smoothstep(0.35, 1.0, uSea) * (1.0 - smoothstep(0.0, 1.0, t / 6000.0) * 0.5);
-    vec2 sc = floor(P.xz * vec2(1.6, 0.45));
-    float st = uTime * 1.3, sf = fract(st), s0 = floor(st);
-    float e0 = -log(max(hash12(sc + s0 * 17.3), 0.02));
-    float e1 = -log(max(hash12(sc + (s0 + 1.0) * 17.3), 0.02));
-    float speck = mix(e0, e1, smoothstep(0.0, 1.0, sf));
-    glit *= mix(1.0, speck, spark);
-    vec3 gg = glit * uGlint;
+    vec3 gg = glit * uGlint * mix(1.0, wl.z, split);
     float gm = max(gg.r, max(gg.g, gg.b));
     col += gg / (1.0 + gm / 0.3);
 
