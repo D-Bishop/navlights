@@ -141,6 +141,8 @@ body.no-webgl .nogl {
   color: var(--ink-2); cursor: pointer;
 }
 .seg button.on { background: rgba(255, 210, 138, 0.14); color: var(--lamp); box-shadow: inset 0 0 0 1px rgba(255, 210, 138, 0.3); }
+.seg[hidden], .seg-note[hidden] { display: none; }
+.seg-note { padding: 10px 12px; border-radius: 11px; border: 1px dashed var(--line-2); font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 input[type="range"] { width: 100%; accent-color: var(--lamp); }
 
 /* ---------------------------------------------------------------- zoom */

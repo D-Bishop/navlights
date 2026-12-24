@@ -1,7 +1,7 @@
 # Night Watch: the log
 
 For whoever takes the next watch, human or AI. `README.md` says what the game does. This says why
-it is the way it is, what has already been tried, and what is still open. Last updated Dec 24, 2026 (v2.7.4).
+it is the way it is, what has already been tried, and what is still open. Last updated Dec 24, 2026 (v2.8).
 
 ## The point of the game
 
@@ -88,6 +88,7 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 | Distance and points hold still for each vessel | A ticking distance showed she was moving, and which way. A real radar would show that, but this quiz is about lights |
 | Starts at moon 15%, sea 50% | Dark but playable. A returning player's saved settings win |
 | Clear, Haze and Fog; no Thick | One less thing to choose. Fog went from 2.5 km to 1.5 km visibility to make up for it. Vessels are placed at 85% of the visibility, so thicker fog brings her closer but her lights look equally dim |
+| In Fog, Distance reads "Set by the fog" | Near, Mixed and Far all put her at 85% of the visibility, so the buttons did nothing and David kept being caught out. The labels stay short (David). Next: Easy, Medium and Hard on top, with these controls in a drawer |
 | +/- zoom stays | Some screens and eyes need it to split two close lights |
 | "Far", not "Horizon" | Pairs with "Near", and stays true in fog |
 | Ko-fi for tips | No platform fee on tips when we compared it |
