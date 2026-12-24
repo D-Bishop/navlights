@@ -150,3 +150,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 - The settings panel shows roughly how far off vessels will be, beside Distance. It changes with the fog.
 - Fog now sits above Distance in the panel, because it comes first: thicker air brings vessels closer.
 - In Fog the Distance buttons give way to "Set by the fog", because Near, Mixed and Far all came out the same there. Your choice comes back when the fog lifts.
+
+## v2.8.1
+- The pan to a new boat is gentler: she shows in about half a second and settles in about one. v2.7.3 had made it a little too quick.
