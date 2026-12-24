@@ -110,26 +110,35 @@ test('distance and points hold still while a vessel moves, and the score matches
 test('distance modes respect Near, Far and the fog', {}, async (page) => {
   const r = await page.evaluate(() => {
     const a = window.__nightwatch.app, out = {};
-    for (const fog of ['clear', 'haze', 'fog', 'thick']) for (const range of ['near', 'mixed', 'horizon']) {
+    for (const fog of ['clear', 'haze', 'fog']) for (const range of ['near', 'mixed', 'horizon']) {
       Object.assign(a.settings, { fog, range });
       const d = [];
       let hull = 0;
       for (let i = 0; i < 300; i++) { const q = a.quiz.newRound(); a.placeRound(q); d.push(q.dist); hull += q.horizon ? 1 : 0; }
       out[`${range}/${fog}`] = { min: Math.min(...d), max: Math.max(...d), hull };
     }
-    return out;
+    return { ...out, vis: window.NW.FOG_VIS };
   });
   assert.strictEqual(r['horizon/clear'].hull, 300, 'Far in clear air should always be past the horizon');
-  for (const fog of ['clear', 'haze', 'fog', 'thick']) assert.ok(r[`near/${fog}`].max <= 2200, `Near went past 2,200 m in ${fog}`);
-  for (const [fog, vis] of [['fog', 2500], ['thick', 900]]) for (const m of ['near', 'mixed', 'horizon']) {
-    assert.ok(r[`${m}/${fog}`].max <= vis * 0.85 + 1, `${m} in ${fog} is beyond visibility`);
+  for (const fog of ['clear', 'haze', 'fog']) assert.ok(r[`near/${fog}`].max <= 2200, `Near went past 2,200 m in ${fog}`);
+  for (const m of ['near', 'mixed', 'horizon']) {
+    assert.ok(r[`${m}/fog`].max <= r.vis.fog * 0.85 + 1, `${m} in fog is beyond visibility`);
   }
+});
+
+test('a saved Thick fog, which no longer exists, becomes Fog', { settings: { fog: 'thick' } }, async (page) => {
+  const s = await page.evaluate(() => {
+    const { app, scene } = window.__nightwatch;
+    return { fog: app.settings.fog, vis: 1 / scene.fogK, dist: app.round.dist, on: document.querySelector('[data-setting="fog"] .on').textContent };
+  });
+  assert.deepStrictEqual([s.fog, s.on], ['fog', 'Fog']);
+  assert.ok(Math.abs(s.vis - 1500) < 1 && s.dist > 0 && s.dist <= 1500, `visibility ${s.vis}, distance ${s.dist}`);
 });
 
 test('every light on show is bright enough to read, in every fog and distance setting', {}, async (page) => {
   const r = await page.evaluate(() => {
     const a = window.__nightwatch.app, V = window.NW.Vessels, faint = [];
-    const vis = { clear: Infinity, haze: 9000, fog: 2500, thick: 900 };
+    const vis = window.NW.FOG_VIS;
     a.quiz.setPool(3, 'inland');
     for (const fog of Object.keys(vis)) for (const range of ['near', 'mixed', 'horizon']) {
       Object.assign(a.settings, { fog, range });

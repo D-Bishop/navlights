@@ -30,7 +30,7 @@ swallows the lowest lights now and then — a sidelight may blink out while she 
 *Mixed* (default) does that a little under half the time. In fog or haze, *Far* means the edge of
 what you can see. She is never put so far off that you can't make out the color of a light she is showing you.
 
-**Fog:** Clear, Haze (9 km), Fog (2.5 km), Thick (900 m). Lights dim and bloom, the
+**Fog:** Clear, Haze (9 km), Fog (1.5 km). Lights dim and bloom, the
 horizon and stars disappear, and vessels are kept close enough to see.
 
 **Points:** each correct answer scores its base value (identify 100, heading 50,
@@ -136,3 +136,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 ## v2.7.1
 - The question card no longer says "Question 1 of 2". A vessel at anchor has only one question, so "1 of 1" gave her away.
 - The distance and points on the card hold still for each vessel. The distance used to tick only if she was moving, which gave away stopped boats.
+
+## v2.7.4
+- Three fog settings instead of four: Clear, Haze and Fog. Thick is gone, and Fog is a little heavier (1.5 km visibility, was 2.5 km), so vessels in Fog are about 0.7 nm off. Anyone who had Thick saved gets Fog.

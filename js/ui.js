@@ -118,7 +118,8 @@
   const rangeMult = (nm) => 1 + Math.min(nm, 6); // capped so a 12 nm hull-down ship isn't worth a whole session
 
   // Meteorological visibility for each fog setting (meters).
-  const FOG_VIS = { clear: Infinity, haze: 9000, fog: 2500, thick: 900 };
+  const FOG_VIS = { clear: Infinity, haze: 9000, fog: 1500 };
+  NW.FOG_VIS = FOG_VIS; // the tests read it from here
   // Link a rule label ("Rule 24(a), 24(e)", "Inland Rule 24(c)") to its place on the USCG amalgamated rules page.
   // Anchor ids on that page are case-sensitive: #Rule25 has a capital R, the rest are lower case.
   const RULES_URL = 'https://navcen.uscg.gov/navigation-rules-amalgamated';
@@ -138,6 +139,7 @@
       const saved = load();
       this._gcq = [];
       this.settings = Object.assign({ rules: 'inland', level: 1, moon: 15, sea: 50, range: 'mixed', fog: 'clear', traffic: 'real' }, saved.settings);
+      if (!(this.settings.fog in FOG_VIS)) this.settings.fog = 'fog'; // saved before v2.7.4, when there was also a Thick
       this.stats = Object.assign({ answered: 0, correct: 0, streak: 0, best: 0, points: 0, history: [] }, saved.stats);
       if (!Array.isArray(this.stats.history)) this.stats.history = [];
       this.game = { asked: 0, correct: 0, points: 0, missed: new Map() };
