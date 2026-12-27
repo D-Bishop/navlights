@@ -7,7 +7,7 @@ const INDEX = 'file://' + path.resolve(__dirname, '..', 'index.html');
 const ARGS = ['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
 // Runs in the page before the game loads.
-function setup({ seed, freeze, settings }) {
+function setup({ seed, freeze, settings, welcome }) {
   // Same "random" numbers on every run.
   let a = seed | 0;
   Math.random = () => {
@@ -18,18 +18,20 @@ function setup({ seed, freeze, settings }) {
   };
   // Stop the draw loop; the test moves the clock itself with scene.update(dt).
   if (freeze) window.requestAnimationFrame = () => 0;
+  // Skip the first-visit welcome unless a test asks for it.
+  if (!welcome) localStorage.setItem('nightwatch.welcomed', '1');
   if (settings) localStorage.setItem('nightwatch.v1', JSON.stringify({ settings }));
 }
 
 async function open(browser, opts = {}) {
-  const { width = 1280, height = 800, seed = 1, freeze = true, settings = null } = opts;
+  const { width = 1280, height = 800, seed = 1, freeze = true, settings = null, welcome = false } = opts;
   const ctx = await browser.newContext({ viewport: { width, height } });
   const page = await ctx.newPage();
   // Never send test traffic to the live visitor counts.
   await page.route(/gc\.zgo\.at|goatcounter\.com/, (r) => r.abort());
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.addInitScript(setup, { seed, freeze, settings });
+  await page.addInitScript(setup, { seed, freeze, settings, welcome });
   await page.goto(INDEX);
   await page.waitForFunction(() => window.__nightwatch);
   return { page, errors, close: () => ctx.close() };

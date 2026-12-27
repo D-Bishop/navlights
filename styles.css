@@ -268,6 +268,7 @@ input[type="range"] { width: 100%; accent-color: var(--lamp); }
 .recap-miss { list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--ink); }
 .recap-miss li { padding: 4px 0; }
 .about-text { color: var(--ink-2); margin: 14px 0 0; font-size: 14px; line-height: 1.55; }
+.about-text .tip-link { font-size: inherit; color: var(--ink); }
 .about-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .link-primary, .ghost-btn { display: inline-block; text-decoration: none; text-align: center; }
 .ghost-btn { border: 1px solid rgba(150, 185, 235, 0.55); border-radius: 11px; padding: 10px 18px; font-weight: 600; color: #dbe8ff; background: rgba(110, 150, 215, 0.16); }
