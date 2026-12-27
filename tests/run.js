@@ -351,9 +351,28 @@ test('guide, settings and About open; beer, feedback and handbook links are righ
   assert.ok(await page.isVisible('#about'));
   assert.strictEqual(await page.getAttribute('#aboutKofi', 'href'), 'https://ko-fi.com/nightwatchlights');
   assert.match(await page.getAttribute('#aboutFeedback', 'href'), /^https:\/\/forms\.gle\//);
-  for (const panel of ['#guide', '#about']) {
+  for (const panel of ['#guide', '#about', '#welcome']) {
     assert.match(await page.getAttribute(`${panel} [data-handbook]`, 'href'), /^https:\/\/navcen\.uscg\.gov\/.*\.pdf#page=41$/);
   }
+});
+
+test('first visit: a welcome waits for Start, opens the guide on top, and does not come back', { welcome: true }, async (page) => {
+  assert.ok(await page.isVisible('#welcome'));
+  await page.keyboard.press('1'); // must not answer the question behind it
+  assert.strictEqual(await page.textContent('#statScore'), '0/0');
+  await page.click('#welcomeGuide');
+  assert.ok(await page.isVisible('#guide'));
+  await page.keyboard.press('Escape');
+  assert.ok(await page.isVisible('#welcome') && !(await page.isVisible('#guide')));
+  await page.keyboard.press('Enter');
+  assert.ok(!(await page.isVisible('#welcome')));
+  await page.reload();
+  await page.waitForFunction(() => window.__nightwatch);
+  assert.ok(!(await page.isVisible('#welcome')));
+});
+
+test('a player with saved settings never sees the welcome', { welcome: true, settings: { fog: 'haze' } }, async (page) => {
+  assert.ok(!(await page.isVisible('#welcome')));
 });
 
 test('phone size: nothing runs off the side, all four answers on screen', { width: 390, height: 780 }, async (page) => {

@@ -172,3 +172,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 
 ## v2.9.3
 - The light guide and the About panel link to the Coast Guard's Navigation Rules Handbook (PDF), which keeps its pictures beside the text. The rule labels still go to the web version.
+
+## v2.10
+- First-time visitors get a short welcome: what the game is, with links to the light guide and the handbook. It shows once. Add `?welcome=1` to the address to see it again.

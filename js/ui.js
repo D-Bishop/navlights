@@ -188,7 +188,7 @@
         rvAlso: $('rvAlso'), rvLights: $('rvLights'), diagram: $('diagram'), next: $('nextBtn'), hint: $('hint'),
         score: $('statScore'), streak: $('statStreak'), settings: $('settings'), modeBtn: $('modeBtn'),
         modeLabel: $('modeLabel'), guide: $('guide'), guideList: $('guideList'), moonRange: $('moonRange'),
-        moonHint: $('moonHint'), bestHint: $('bestHint'), about: $('about'), recap: $('recap'),
+        moonHint: $('moonHint'), bestHint: $('bestHint'), about: $('about'), recap: $('recap'), welcome: $('welcome'),
         points: $('statPoints'), ptsPop: $('ptsPop'), seaRange: $('seaRange'), seaHint: $('seaHint'),
       };
       scene.moon = this.settings.moon / 100;
@@ -199,6 +199,7 @@
       this.renderStats(false);
       this.buildGuide();
       this.nextRound();
+      this.greet(saved);
     }
 
     persist() { save({ settings: this.settings, stats: this.stats }); }
@@ -589,6 +590,23 @@
       } catch (e) { /* analytics must never break the game */ }
     }
 
+    // First visit only: say what the game is. Anyone with a saved score or settings has played before and never sees it.
+    // Add ?welcome=1 to the address to see it again.
+    greet(saved) {
+      let seen = !!(saved.settings || saved.stats);
+      try { seen = seen || !!localStorage.getItem('nightwatch.welcomed'); } catch (e) { /* storage blocked */ }
+      if (seen && !/[?&]welcome=1/.test(location.search)) { this.showHintOnce(); return; }
+      this.$.welcome.hidden = false;
+      $('welcomeStart').focus();
+    }
+
+    closeWelcome() {
+      this.$.welcome.hidden = true;
+      try { localStorage.setItem('nightwatch.welcomed', '1'); } catch (e) { /* ignore */ }
+      $('welcomeStart').blur(); // so Enter and Space go back to the game
+      this.showHintOnce(); // the settings pointer waits its turn
+    }
+
     // One-time pointer at the settings chip for first-time visitors (shown at most twice).
     showHintOnce() {
       let n = 0;
@@ -622,6 +640,7 @@
       const open = force != null ? force : this.$.guide.hidden;
       this.$.guide.hidden = !open;
       if (open) { this.toggleSettings(false); $('guideClose').focus(); }
+      else if (!this.$.welcome.hidden) $('welcomeStart').focus(); // the guide was opened from the welcome
     }
 
     toggleAbout(force) {
@@ -638,7 +657,8 @@
       this.$.next.addEventListener('click', () => this.next());
       this.$.modeBtn.addEventListener('click', (e) => { e.stopPropagation(); this.toggleSettings(); });
       $('settingsHintClose').addEventListener('click', () => this.dismissHint());
-      this.showHintOnce();
+      $('welcomeStart').addEventListener('click', () => this.closeWelcome());
+      $('welcomeGuide').addEventListener('click', () => this.toggleGuide(true));
       document.addEventListener('click', (e) => {
         if (!this.$.settings.hidden && !this.$.settings.contains(e.target)) this.toggleSettings(false);
       });
@@ -702,6 +722,10 @@
         if (!this.$.guide.hidden) {
           if (e.key === 'Escape' || e.key === 'g' || e.key === 'G') { e.preventDefault(); this.toggleGuide(false); }
           return;
+        }
+        if (!this.$.welcome.hidden) { // below the guide, which can open on top of it
+          if (e.key === 'Escape') { e.preventDefault(); this.closeWelcome(); }
+          return; // Enter presses the focused button, Start
         }
         if (e.key === 'Escape') { this.toggleSettings(false); return; }
         const onButton = e.target && e.target.tagName === 'BUTTON';

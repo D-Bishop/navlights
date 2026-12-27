@@ -1,7 +1,7 @@
 # Night Watch: the log
 
 For whoever takes the next watch, human or AI. `README.md` says what the game does. This says why
-it is the way it is, what has already been tried, and what is still open. Last updated Dec 26, 2026 (v2.9.3).
+it is the way it is, what has already been tried, and what is still open. Last updated Dec 26, 2026 (v2.10).
 
 ## The point of the game
 
@@ -96,6 +96,7 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 | Tighter card under 480 px tall, still one column | All four answers fit on a phone on its side. Two columns would fit more easily but the order confused people. The About link gives way first; it is in the settings panel too |
 | No zoom buttons; the wheel and the + and - keys still zoom | David found the buttons did so little that they seemed disconnected: each press spread the lights 30%, but the dots never grow. The cost: a touch screen has no zoom to split two close lights. A one-button binoculars view, with a real-world penalty, is on the to-do sheet for later |
 | "Far", not "Horizon" | Pairs with "Near", and stays true in fog |
+| A welcome panel, shown once | New visitors used to land on their first vessel with nothing to explain the game (David). It waits for Start, and the settings pointer waits for it. Anyone with a saved score or settings never sees it; `?welcome=1` shows it again |
 | Handbook PDF linked from the light guide and About; rule labels still go to the web page | David prefers the PDF: it reads like a book and its pictures are inline. Sending each rule to its own PDF page is for later. The link asks for page 41, where Rule 20 starts (International; Inland faces it on 42), but some phone browsers open a PDF at its cover, so the text also names Rules 20 to 31. The date is in the file name, so the link may break when the Coast Guard issues a new edition |
 | Ko-fi for tips | No platform fee on tips when we compared it |
 | Google Form for feedback | Most sailors have no GitHub account; the form points to Issues for those who do |
