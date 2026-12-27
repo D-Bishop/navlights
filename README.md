@@ -37,7 +37,8 @@ what you can see. She is never put so far off that you can't make out the color 
 horizon and stars disappear, and vessels are kept close enough to see.
 
 **Points:** each correct answer scores its base value (identify 100, heading 50,
-follow-up 50) × (1 + range in nautical miles, capped at 6). A vessel 1.2 nm off pays ×2.2. What the
+follow-up 50) × (1 + range in nautical miles, capped at 6), and haze multiplies that by 1.25. A vessel 1.2 nm off in clear
+air pays ×2.2. What the
 question is worth is shown at the top of the quiz card.
 
 Each vessel gets 1–3 questions:
@@ -175,3 +176,7 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 
 ## v2.10
 - First-time visitors get a short welcome: what the game is, with links to the light guide and the handbook. It shows once. Add `?welcome=1` to the address to see it again.
+
+## v2.11
+- Get 80% or more on a round and the results offer the next step: Easy to Medium, Medium to Hard. On My mix, one of your own settings gets harder instead: vessels first, then distance, then haze. Nothing changes unless you choose it, and after a no it waits three rounds before asking again.
+- Haze pays 1.25 times the points. It brings vessels closer, so it used to pay less than clear air for a harder round. Hard is hazy, so it pays more too.

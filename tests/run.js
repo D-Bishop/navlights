@@ -9,13 +9,13 @@ const test = (name, opts, fn) => tests.push({ name, opts, fn });
 const playRound = (page, mode) => page.evaluate((mode) => {
   const a = window.__nightwatch.app;
   let expected = 0, asked = 0, correct = 0;
-  const base = { id: 100, heading: 50, extra: 50 };
+  const base = { id: 100, heading: 50, extra: 50 }, air = a.settings.fog === 'haze' ? 1.25 : 1;
   for (let guard = 0; a.$.recap.hidden && guard < 100; guard++) {
     const q = a.round.questions[a.qi];
     const ok = mode === 'perfect' || (mode === 'mostly wrong' && a.vesselCount > 8);
     const nm = a.scene.rangeNm();
     asked++;
-    if (ok) { correct++; expected += Math.round((base[q.kind] * (1 + Math.min(nm, 6))) / 5) * 5; }
+    if (ok) { correct++; expected += Math.round((base[q.kind] * (1 + Math.min(nm, 6)) * air) / 5) * 5; }
     a.answer(ok ? q.correct : (q.correct + 1) % q.options.length);
     a.next();
   }
@@ -41,7 +41,7 @@ test('perfect round: score, recap, saved history, play again', {}, async (page) 
   assert.ok(!(await page.isVisible('#recapBars')), 'chart should be hidden after the first round');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('nightwatch.v1')).stats.history);
   assert.strictEqual(saved.length, 1);
-  await page.keyboard.press('Enter');
+  await page.click('#offerNo');
   assert.ok(!(await page.isVisible('#recap')));
   assert.strictEqual(await page.textContent('#qCount'), 'Vessel 1 of 10');
   await playRound(page, 'perfect');
@@ -56,6 +56,106 @@ test('poor round: accuracy, missed vessels link to the rules, no beer line', {},
   assert.ok(links.length > 0);
   for (const l of links) assert.match(l, /^https:\/\/navcen\.uscg\.gov\/navigation-rules-amalgamated#/);
 });
+
+const offer = (page) => page.evaluate(() => (document.getElementById('recapOffer').hidden ? null
+  : ['offerTitle', 'offerWhat', 'offerYes', 'offerNo'].map((id) => document.getElementById(id).textContent)));
+
+test('a strong round offers the next level: Easy, Medium, Hard, then nothing', {}, async (page) => {
+  await playRound(page, 'perfect');
+  assert.strictEqual((await offer(page))[0], 'Ready for Medium?');
+  assert.ok(!(await page.isVisible('#recapAgain')), 'the offer replaces Play another round');
+  await page.keyboard.press('Enter');
+  assert.ok(await page.isVisible('#recap'), 'a stray Enter must not choose');
+  await page.click('#offerYes');
+  assert.deepStrictEqual(await tuned(page), { level: 2, traffic: 'real', fog: 'clear', range: 'mixed', moon: 15, sea: 50, mode: 'medium' });
+  assert.strictEqual(await page.textContent('#qCount'), 'Vessel 1 of 10');
+  await playRound(page, 'perfect');
+  assert.strictEqual((await offer(page))[0], 'Ready for Hard?');
+  await page.click('#offerYes');
+  const r = await playRound(page, 'perfect');
+  assert.strictEqual(r.points, r.expected, 'haze should pay x 1.25');
+  assert.strictEqual(await offer(page), null);
+  await page.keyboard.press('Enter');
+  assert.ok(!(await page.isVisible('#recap')), 'Enter still plays again when there is no offer');
+});
+
+test('a poor round, or one that switched settings partway, gets no offer', {}, async (page) => {
+  await playRound(page, 'mostly wrong');
+  assert.strictEqual(await offer(page), null);
+  await page.click('#recapAgain');
+  await page.evaluate(() => { const a = window.__nightwatch.app; a.answer(a.round.questions[0].correct); a.changeSetting('mode', 'medium'); });
+  await playRound(page, 'perfect');
+  assert.strictEqual(await offer(page), null);
+});
+
+test('after a no, three rounds pass before it asks again', {}, async (page) => {
+  await playRound(page, 'perfect');
+  await page.keyboard.press('Escape');
+  assert.strictEqual((await tuned(page)).mode, 'easy');
+  const asked = [];
+  for (let i = 0; i < 4; i++) {
+    await playRound(page, 'perfect');
+    asked.push(!!(await offer(page)));
+    if (i < 3) await page.click('#recapAgain');
+  }
+  assert.deepStrictEqual(asked, [false, false, false, true]);
+});
+
+test('My mix steps up one setting at a time: vessels, distance, haze', { settings: { mode: 'mine', level: 1, traffic: 'even', fog: 'clear', range: 'near', moon: 33, sea: 44 } }, async (page) => {
+  const steps = [];
+  for (let i = 0; i < 6; i++) {
+    await playRound(page, 'perfect');
+    const o = await offer(page);
+    if (!o) break;
+    steps.push(o[1]);
+    await page.click('#offerYes');
+  }
+  const same = '. Nothing else changes.';
+  assert.deepStrictEqual(steps, ['Vessels: Basics → + Working', 'Vessels: + Working → Everything', 'Distance: Near → Mixed', 'Distance: Mixed → Far', 'Fog: Clear → Haze'].map((x) => x + same));
+  const end = { level: 3, traffic: 'even', fog: 'haze', range: 'horizon', moon: 33, sea: 44 };
+  assert.deepStrictEqual(await tuned(page), { ...end, mode: 'mine' });
+  assert.deepStrictEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('nightwatch.v1')).settings.mine), end);
+});
+
+test('haze pays more than clear air at every distance', {}, async (page) => {
+  const bad = await page.evaluate(() => {
+    const a = window.__nightwatch.app, bad = [];
+    for (const level of [1, 2, 3]) for (const range of ['near', 'mixed', 'horizon']) {
+      const mean = {};
+      a.quiz.setPool(level, 'inland');
+      for (const fog of ['clear', 'haze']) {
+        Object.assign(a.settings, { fog, range });
+        let sum = 0;
+        for (let i = 0; i < 2000; i++) {
+          const q = a.quiz.newRound();
+          a.placeRound(q);
+          a.round = q; a.qi = 0; a.nm = q.dist / 1852;
+          a.updateMeta();
+          sum += +/worth (\d+)/.exec(a.$.qRange.textContent)[1] / (q.questions[0].kind === 'id' ? 1 : 0.5);
+        }
+        mean[fog] = sum / 2000;
+      }
+      if (mean.haze <= mean.clear) bad.push(`${range} deck ${level}: ${Math.round(mean.haze)} in haze, ${Math.round(mean.clear)} in clear air`);
+    }
+    return bad;
+  });
+  assert.deepStrictEqual(bad, []);
+});
+
+for (const [width, height] of [[1280, 560], [390, 664], [375, 553], [844, 340]]) {
+  test(`the offer's buttons are in view at ${width} x ${height}`, { width, height }, async (page) => {
+    await playRound(page, 'perfect');
+    await page.evaluate(() => { // the longest recap: four vessels missed
+      const a = window.__nightwatch.app;
+      a.game.missed = new Map([1, 2, 3, 4].map((i) => [`Restricted in ability to maneuver, not making way ${i}`, { n: 1, rule: 'Rule 27(b)' }]));
+      a.showRecap();
+    });
+    for (const id of ['#offerYes', '#offerNo']) {
+      const b = await page.locator(id).boundingBox();
+      assert.ok(b.y >= 0 && b.y + b.height <= height, `${id} at ${Math.round(b.y)} to ${Math.round(b.y + b.height)}`);
+    }
+  });
+}
 
 test('questions are well formed (2,000 vessels, every deck)', {}, async (page) => {
   const bad = await page.evaluate(() => {
