@@ -340,7 +340,7 @@ test('left running 20 minutes: hull stays on the water, boat keeps her distance'
   assert.ok(r.metres > 600, `boat drifted to ${r.metres.toFixed(0)} m`);
 });
 
-test('guide, settings and About open; beer and feedback links are right', {}, async (page) => {
+test('guide, settings and About open; beer, feedback and handbook links are right', {}, async (page) => {
   await page.click('#modeBtn');
   assert.ok(await page.isVisible('#settings'));
   await page.keyboard.press('Escape');
@@ -351,6 +351,9 @@ test('guide, settings and About open; beer and feedback links are right', {}, as
   assert.ok(await page.isVisible('#about'));
   assert.strictEqual(await page.getAttribute('#aboutKofi', 'href'), 'https://ko-fi.com/nightwatchlights');
   assert.match(await page.getAttribute('#aboutFeedback', 'href'), /^https:\/\/forms\.gle\//);
+  for (const panel of ['#guide', '#about']) {
+    assert.match(await page.getAttribute(`${panel} [data-handbook]`, 'href'), /^https:\/\/navcen\.uscg\.gov\/.*\.pdf#page=41$/);
+  }
 });
 
 test('phone size: nothing runs off the side, all four answers on screen', { width: 390, height: 780 }, async (page) => {

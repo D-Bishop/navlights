@@ -169,3 +169,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 
 ## v2.9.2
 - The + and − zoom buttons are gone from the screen. Scrolling and the `+` / `−` keys still zoom.
+
+## v2.9.3
+- The light guide and the About panel link to the Coast Guard's Navigation Rules Handbook (PDF), which keeps its pictures beside the text. The rule labels still go to the web version.
