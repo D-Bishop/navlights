@@ -352,7 +352,7 @@ test('guide, settings and About open; beer, feedback and handbook links are righ
   assert.strictEqual(await page.getAttribute('#aboutKofi', 'href'), 'https://ko-fi.com/nightwatchlights');
   assert.match(await page.getAttribute('#aboutFeedback', 'href'), /^https:\/\/forms\.gle\//);
   for (const panel of ['#guide', '#about']) {
-    assert.match(await page.getAttribute(`${panel} [data-handbook]`, 'href'), /^https:\/\/navcen\.uscg\.gov\/.*\.pdf#page=38$/);
+    assert.match(await page.getAttribute(`${panel} [data-handbook]`, 'href'), /^https:\/\/navcen\.uscg\.gov\/.*\.pdf#page=41$/);
   }
 });
 
