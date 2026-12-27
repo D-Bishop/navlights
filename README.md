@@ -180,3 +180,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 ## v2.11
 - Get 80% or more on a round and the results offer the next step: Easy to Medium, Medium to Hard. On My mix, one of your own settings gets harder instead: vessels first, then distance, then haze. Nothing changes unless you choose it, and after a no it waits three rounds before asking again.
 - Haze pays 1.25 times the points. It brings vessels closer, so it used to pay less than clear air for a harder round. Hard is hazy, so it pays more too.
+
+## v2.12
+- Sharing the link now shows a picture from the game, a title and a short description, in apps that support link previews.

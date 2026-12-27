@@ -1,7 +1,7 @@
 # Night Watch: the log
 
 For whoever takes the next watch, human or AI. `README.md` says what the game does. This says why
-it is the way it is, what has already been tried, and what is still open. Last updated Dec 27, 2026 (v2.11).
+it is the way it is, what has already been tried, and what is still open. Last updated Dec 27, 2026 (v2.12).
 
 ## The point of the game
 
@@ -102,6 +102,7 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 | A welcome panel, shown once | New visitors used to land on their first vessel with nothing to explain the game (David). It waits for Start, and the settings pointer waits for it. Anyone with a saved score or settings never sees it; `?welcome=1` shows it again |
 | Handbook PDF linked from the light guide and About; rule labels still go to the web page | David prefers the PDF: it reads like a book and its pictures are inline. Sending each rule to its own PDF page is for later. The link asks for page 41, where Rule 20 starts (International; Inland faces it on 42), but some phone browsers open a PDF at its cover, so the text also names Rules 20 to 31. The date is in the file name, so the link may break when the Coast Guard issues a new edition |
 | Ko-fi for tips | No platform fee on tips when we compared it |
+| Link preview is a picture with no words | David picked it over one with "What is she?" on it and one of the game screen. Words shrink too small to read in some apps, and Apple advises against them. `link-preview.png` is a real frame from the game (restricted in her ability to maneuver, seen from 30°, 1,100 m off, moon 40%). Apps keep old previews for a while, so give a new picture a new file name |
 | Google Form for feedback | Most sailors have no GitHub account; the form points to Issues for those who do |
 | GoatCounter for analytics | Free, no cookies. Ad blockers hide some visitors |
 | Analytics sent one at a time, 1.2 s apart | Five at once hit GoatCounter's rate limit |
