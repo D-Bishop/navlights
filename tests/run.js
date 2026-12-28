@@ -30,7 +30,7 @@ test('starts cleanly, with WebGL and the new-visitor defaults', {}, async (page)
     return { webgl: !!scene.sea, zoom: scene.zoom, ...app.settings };
   });
   assert.strictEqual(s.webgl, true, 'WebGL sea did not start');
-  assert.deepStrictEqual([s.mode, s.level, s.moon, s.sea, s.range, s.fog, s.zoom], ['easy', 1, 50, 25, 'near', 'clear', 0.5]);
+  assert.deepStrictEqual([s.rules, s.mode, s.level, s.moon, s.sea, s.range, s.fog, s.zoom], ['intl', 'easy', 1, 50, 25, 'near', 'clear', 0.5]);
 });
 
 test('link preview: the picture is in the repo at the size the page claims', {}, async (page) => {
@@ -276,6 +276,11 @@ const tuned = (page) => page.evaluate(() => {
   return { level, traffic, fog, range, moon, sea, mode };
 });
 const press = (page, setting, v) => page.click(`[data-setting="${setting}"] [data-v="${v}"]`);
+
+test('a returning player on Inland rules stays on Inland', { settings: { rules: 'inland', mode: 'easy' } }, async (page) => {
+  assert.strictEqual(await page.evaluate(() => window.__nightwatch.app.settings.rules), 'inland');
+  assert.match(await page.textContent('#modeLabel .long'), /Inland · Easy/);
+});
 
 test('settings saved before v2.9 are kept as My mix, with the drawer open', { settings: { rules: 'intl', level: 3, moon: 30, sea: 60, range: 'horizon', fog: 'haze', traffic: 'even' } }, async (page) => {
   assert.deepStrictEqual(await tuned(page), { level: 3, traffic: 'even', fog: 'haze', range: 'horizon', moon: 30, sea: 60, mode: 'mine' });

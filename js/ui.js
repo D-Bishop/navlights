@@ -189,11 +189,12 @@
       this.scene = scene;
       const saved = load();
       this._gcq = [];
-      // `mode` is the chosen difficulty and `mine` the player's own mix. New visitors start on Easy. Settings saved before
-      // v2.9 have no mode: they become My mix, unchanged, with the drawer open so the familiar controls are in view.
+      // `mode` is the chosen difficulty and `mine` the player's own mix. New visitors start on Easy, with International
+      // rules. Settings saved before v2.9 have no mode: they become My mix, unchanged, with the drawer open so the
+      // familiar controls are in view.
       this.settings = saved.settings
         ? Object.assign({ rules: 'inland', ...PRESETS.medium, level: 1, mode: 'mine', drawer: !saved.settings.mode }, saved.settings)
-        : { rules: 'inland', ...PRESETS.easy, mode: 'easy', drawer: false };
+        : { rules: 'intl', ...PRESETS.easy, mode: 'easy', drawer: false };
       if (!(this.settings.fog in FOG_VIS)) this.settings.fog = 'fog'; // saved before v2.7.4, when there was also a Thick
       if (PRESETS[this.settings.mode]) Object.assign(this.settings, PRESETS[this.settings.mode]);
       else { this.settings.mode = 'mine'; this.settings.mine = pickTuned(this.settings); }
