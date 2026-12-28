@@ -1,7 +1,7 @@
 # Night Watch: the log
 
 For whoever takes the next watch, human or AI. `README.md` says what the game does. This says why
-it is the way it is, what has already been tried, and what is still open. Last updated Dec 26, 2026 (v2.10).
+it is the way it is, what has already been tried, and what is still open. Last updated Dec 27, 2026 (v2.11).
 
 ## The point of the game
 
@@ -82,7 +82,10 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 | --- | --- |
 | Rounds of 10 vessels; accuracy counts every question in the round | Accuracy compares fairly between rounds; points depend on distance and settings |
 | Points = base (100 identify, 50 others) x (1 + nm, capped at 6) | The cap stops one far ship swamping a session |
-| Difficulty bonus for fog, haze, moon and sea: later | Needed before any leaderboard, not before launch |
+| Haze pays x 1.25 (`FOG_MULT` in `ui.js`) | Haze brings vessels closer, so on Mixed and Far it paid 13 to 17% less than clear air for a harder round. 1.25 beats clear air at every distance; a test checks. It also raises Hard, which uses haze |
+| Difficulty bonus for fog, moon and sea: later | Needed before any leaderboard, not before launch. Fog is the big one: on Mixed it pays about a third of what clear air does |
+| At 80% or more, the recap suggests the next level | David chose a suggestion over moving players up by default: one lucky round shouldn't change the settings. The offer replaces Play another round. Focus is not on either button, so a second Enter after See results can't choose. After a no it stays quiet for three rounds (Claude's number). A round that switched vessels, traffic, fog or distance partway gets no offer |
+| My mix steps up one setting at a time: vessels, distance, then haze | One change, so a player can tell what beat them. Learn what is out there before it gets harder to see. The order is in `nextStep` in `ui.js`. It never suggests Fog, which brings vessels in close |
 | Answers in one column, 1 to 4 from the top | The two-column order was confusing |
 | No question count on the card | "Question 1 of 1" meant she wasn't making way, so it gave away boats at anchor before you looked |
 | Distance and points hold still for each vessel | A ticking distance showed she was moving, and which way. A real radar would show that, but this quiz is about lights |

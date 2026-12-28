@@ -116,6 +116,10 @@
   const BASE_POINTS = { id: 100, heading: 50, extra: 50 };
   const rangeMult = (nm) => 1 + Math.min(nm, 6); // capped so a 12 nm hull-down ship isn't worth a whole session
 
+  // Haze brings vessels in closer, so on distance alone it would pay about a sixth less than clear air. This more than
+  // makes up for it, at every distance setting (a test checks). Fog still pays by distance alone.
+  const FOG_MULT = { clear: 1, haze: 1.25, fog: 1 };
+
   // Meteorological visibility for each fog setting (meters).
   const FOG_VIS = { clear: Infinity, haze: 9000, fog: 1500 };
   NW.FOG_VIS = FOG_VIS; // the tests read it from here
@@ -156,7 +160,28 @@
   ].join(', ');
 
   const ROUND_VESSELS = 10; // vessels per round; the recap follows the last one
-  const pointsFor = (kind, nm) => Math.max(5, Math.round((BASE_POINTS[kind] * rangeMult(nm)) / 5) * 5);
+  const pointsFor = (kind, nm, fog) => Math.max(5, Math.round((BASE_POINTS[kind] * rangeMult(nm) * FOG_MULT[fog]) / 5) * 5);
+
+  // The next step up, offered on the recap after a strong round. Easy leads to Medium and Medium to Hard. On My mix, one
+  // of the player's own settings gets harder: first which vessels, then how far off, then haze. Null at the top.
+  const LEVEL_UP_PCT = 80;
+  const QUIET_ROUNDS = 3; // after a no, this many rounds pass without asking
+  const nextStep = (st) => {
+    const level = (mode, what) => ({ set: { mode, ...PRESETS[mode] }, title: `Ready for ${MODE_NAMES[mode]}?`, what, yes: `Play on ${MODE_NAMES[mode]}`, no: `Stay on ${MODE_NAMES[st.mode]}` });
+    const own = (key, value, title, change, yes) => ({ set: { [key]: value }, title, change, yes, no: 'Keep my mix' });
+    if (st.mode === 'easy') return level('medium', 'Adds working vessels, some of them far off, with a dimmer moon and a bigger sea.');
+    if (st.mode === 'medium') return level('hard', 'Every kind of vessel, far off in haze, with a new moon and a rough sea.');
+    if (st.mode === 'hard') return null;
+    if (st.level === 1) return own('level', 2, 'Ready for working vessels?', ['Vessels', 'Basics', '+ Working'], 'Add them');
+    if (st.level === 2) return own('level', 3, 'Ready for every kind of vessel?', ['Vessels', '+ Working', 'Everything'], 'Add them');
+    if (st.fog === 'fog') return null; // fog sets the distance, so there is nothing left to step up
+    if (st.range === 'near') return own('range', 'mixed', 'Ready for some distance?', ['Distance', 'Near', 'Mixed'], 'Move them out');
+    if (st.range === 'mixed') return own('range', 'horizon', 'Ready to look farther out?', ['Distance', 'Mixed', 'Far'], 'Move them out');
+    if (st.fog === 'clear') return own('fog', 'haze', 'Ready for some haze?', ['Fog', 'Clear', 'Haze'], 'Add haze');
+    return null;
+  };
+  // What a round was played on. A round that mixed these doesn't show you're ready for the next step.
+  const playedOn = (st) => [st.level, st.traffic, st.fog, st.range].join();
 
   // ---------------------------------------------------------------- app
   class App {
@@ -272,10 +297,12 @@
       const ok = i === q.correct;
       const s = this.stats;
       const nm = this.nm;
-      const pts = ok ? pointsFor(q.kind, nm) : 0;
+      const pts = ok ? pointsFor(q.kind, nm, this.settings.fog) : 0;
       this.dismissHint();
       this.track(q, ok, nm);
       this.game.asked++;
+      this.game.on = this.game.on || playedOn(this.settings);
+      if (this.game.on !== playedOn(this.settings)) this.game.switched = true;
       if (ok) { this.game.correct++; this.game.points += pts; } else {
         const key = this.round.cfg.title, m = this.game.missed.get(key) || { n: 0, rule: this.round.cfg.rule };
         m.n++; this.game.missed.set(key, m);
@@ -301,7 +328,8 @@
       this.$.verdict.textContent = ok ? 'Correct.' : `Not quite — the answer is “${q.options[q.correct]}.”`;
       if (ok) {
         this.$.verdict.append(el('span', 'pts', `+${pts} points`));
-        this.$.verdict.append(el('span', 'pts-calc', `(${BASE_POINTS[q.kind]} × ${rangeMult(nm).toFixed(2)} for ${nm.toFixed(2)} nm)`));
+        const air = FOG_MULT[this.settings.fog];
+        this.$.verdict.append(el('span', 'pts-calc', `(${BASE_POINTS[q.kind]} × ${rangeMult(nm).toFixed(2)} for ${nm.toFixed(2)} nm${air > 1 ? ` × ${air} for ${this.settings.fog}` : ''})`));
       }
       const why = q.kind === 'id' && last ? '' : q.explain;
       this.$.why.textContent = why;
@@ -379,7 +407,41 @@
       try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: `round/done-${Math.floor(pct / 10) * 10}`, title: 'round done', event: true }); } catch (e) { /* ignore */ }
       this.toggleSettings(false);
       this.$.recap.hidden = false;
-      $('recapAgain').focus();
+      this.$.recap.firstElementChild.scrollTop = 0;
+      this.showOffer(pct);
+    }
+
+    // After a strong round, offer the next step in place of the Play another round button.
+    showOffer(pct) {
+      const g = this.game, st = this.settings;
+      const strong = pct >= LEVEL_UP_PCT && !g.switched && g.on === playedOn(st);
+      const quiet = this.stats.quiet > 0;
+      if (quiet) { this.stats.quiet--; this.persist(); }
+      const step = this.offer = strong && !quiet ? nextStep(st) : null;
+      $('recapOffer').hidden = !step;
+      $('recapPlay').hidden = !!step;
+      if (!step) { $('recapAgain').focus(); return; }
+      $('offerTitle').textContent = step.title;
+      if (step.change) {
+        const [name, from, to] = step.change;
+        $('offerWhat').replaceChildren(`${name}: ${from} → `, el('b', null, to), '. Nothing else changes.');
+      } else $('offerWhat').textContent = step.what;
+      $('offerYes').textContent = step.yes;
+      $('offerNo').textContent = step.no;
+      // Not on a button: a second press of Enter after See results would choose for you.
+      $('offerTitle').focus({ preventScroll: true });
+    }
+
+    takeOffer(yes) {
+      if (yes) {
+        Object.assign(this.settings, this.offer.set);
+        if (this.settings.mode === 'mine') this.keepAsMine();
+        this.applyToGame();
+      } else {
+        this.stats.quiet = QUIET_ROUNDS;
+        this.persist();
+      }
+      this.playAgain();
     }
 
     playAgain() {
@@ -429,7 +491,7 @@
     updateMeta() {
       const nm = this.nm;
       const q = this.round && this.round.questions[this.qi];
-      this.$.qRange.textContent = nm ? `${nm.toFixed(2)} nm` + (q ? ` · worth ${pointsFor(q.kind, nm)} points` : '') : '';
+      this.$.qRange.textContent = nm ? `${nm.toFixed(2)} nm` + (q ? ` · worth ${pointsFor(q.kind, nm, this.settings.fog)} points` : '') : '';
     }
 
     tick(dt) {
@@ -695,6 +757,8 @@
       });
       $('guideBtn').addEventListener('click', () => this.toggleGuide(true));
       $('recapAgain').addEventListener('click', () => this.playAgain());
+      $('offerYes').addEventListener('click', () => this.takeOffer(true));
+      $('offerNo').addEventListener('click', () => this.takeOffer(false));
       document.querySelectorAll('[data-open-about]').forEach((b) => b.addEventListener('click', () => this.toggleAbout(true)));
       $('aboutClose').addEventListener('click', () => this.toggleAbout(false));
       this.$.about.addEventListener('click', (e) => { if (e.target === this.$.about) this.toggleAbout(false); });
@@ -713,6 +777,10 @@
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         if (!this.$.about.hidden) {
           if (e.key === 'Escape') { e.preventDefault(); this.toggleAbout(false); }
+          return;
+        }
+        if (!this.$.recap.hidden && this.offer) { // the player picks a button; Escape means no
+          if (e.key === 'Escape') { e.preventDefault(); this.takeOffer(false); }
           return;
         }
         if (!this.$.recap.hidden) {
