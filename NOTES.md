@@ -1,7 +1,7 @@
 # Night Watch: the log
 
 For whoever takes the next watch, human or AI. `README.md` says what the game does. This says why
-it is the way it is, what has already been tried, and what is still open. Last updated Dec 28, 2026 (v2.12.2).
+it is the way it is, what has already been tried, and what is still open. Last updated Dec 28, 2026 (v2.12.3).
 
 ## The point of the game
 
@@ -113,6 +113,7 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 | GoatCounter for analytics | Free, no cookies. Ad blockers hide some visitors |
 | Analytics sent one at a time, 1.2 s apart | Five at once hit GoatCounter's rate limit |
 | Copyright notice, no open-source license | David's choice |
+| A tug never hides her tow's lights | Real tugs do, but only at angles no round shows: for our 9 m tug and 14 m barge, about 1° to 2.5° off the bow on the long tow and 2° to 6° on the short one. Rounds are dead ahead, where the barge's sidelights show outside the tug, or at least 16° off. Revisit if a round ever uses those angles, or if a barge gets as narrow as her tug |
 | No round codes for bug reports yet | Screenshots have been enough. Revisit with the daily challenge, which needs repeatable randomness anyway |
 
 ## Known rough edges

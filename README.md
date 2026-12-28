@@ -189,3 +189,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 
 ## v2.12.2
 - A tricolor lantern seen head-on now shows her red and green side by side. They used to blend into one white light, just like her sternlight.
+
+## v2.12.3
+- The feedback for a vessel towing astern now explains why you can see two pairs of sidelights from dead ahead: one is the tug's, the other the barge's.
