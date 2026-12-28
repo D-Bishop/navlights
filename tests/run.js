@@ -1,5 +1,7 @@
 /* Night Watch checks. Run: cd tests && npm install && npx playwright install chromium && npm test */
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const { launch, open } = require('./lib');
 
 const tests = [];
@@ -29,6 +31,14 @@ test('starts cleanly, with WebGL and the new-visitor defaults', {}, async (page)
   });
   assert.strictEqual(s.webgl, true, 'WebGL sea did not start');
   assert.deepStrictEqual([s.mode, s.level, s.moon, s.sea, s.range, s.fog, s.zoom], ['easy', 1, 50, 25, 'near', 'clear', 0.5]);
+});
+
+test('link preview: the picture is in the repo at the size the page claims', {}, async (page) => {
+  const meta = await page.$$eval('meta[property^="og:"]', (ms) => Object.fromEntries(ms.map((m) => [m.getAttribute('property'), m.content])));
+  assert.ok(meta['og:title'] && meta['og:description']);
+  assert.ok(meta['og:image'].startsWith(meta['og:url']), 'the picture needs a full address on the live site');
+  const png = fs.readFileSync(path.join(__dirname, '..', meta['og:image'].slice(meta['og:url'].length)));
+  assert.deepStrictEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [+meta['og:image:width'], +meta['og:image:height']]);
 });
 
 test('perfect round: score, recap, saved history, play again', {}, async (page) => {
