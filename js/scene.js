@@ -19,6 +19,8 @@
   // a heavy sea's path fainter than a moderate one's.
   const seaGlint = (sc) => { const t = clamp((sc - 0.3) / 0.7, 0, 1); return 5 + 50 * t * t * (3 - 2 * t); };
 
+  const PAIR_GAP = 6; // smallest gap (px) between the red and green of one lantern; closer, they add up to white
+
   const AZ_MAX = 0.65;  // vessels appear within this many radians of dead ahead
   const PAN_W = 3;      // how briskly the view moves to a new vessel (higher is quicker)
   const PAN_TIME = 3;   // seconds until the view goes back to its gentle pace
@@ -414,7 +416,7 @@
             const d = Math.hypot(w[0], w[2]);
             // Air extinction, fog, and whether the horizon/swell is in the way.
             I *= fade * V.brightness(d, l, b.len, this.fogK) * this.horizonVis(w, d);
-            if (I > 0.003) out.push({ w, I, c: V.lightColor(l), f: 1 - Math.exp(-d * this.fogK) });
+            if (I > 0.003) out.push({ w, I, b, k: l.k, c: V.lightColor(l), f: 1 - Math.exp(-d * this.fogK) });
           });
         });
       }
@@ -452,6 +454,7 @@
       ctx.globalCompositeOperation = 'lighter';
       const size = 44;
       const spots = lights.map((L) => this.project(L.w));
+      this.splitPairs(lights, spots);
       lights.forEach((L, i) => {
         const s = spots[i];
         if (!s) return;
@@ -481,8 +484,26 @@
       ctx.globalCompositeOperation = 'source-over';
     }
 
+    // Head-on, a tricolor's red and green sit under a pixel apart, and red light plus green light looks white: just like
+    // her sternlight. Spread such a pair evenly about its middle, each color on its own side, so both can be seen.
+    // Pairs already PAIR_GAP apart are left alone.
+    splitPairs(lights, spots) {
+      lights.forEach((G, i) => {
+        const j = i + 1, R = lights[j]; // sides() and the lanterns always list starboard, then port
+        if (G.k !== 'stbd' || !R || R.k !== 'port' || R.b !== G.b || !spots[i] || !spots[j]) return;
+        const g = spots[i], r = spots[j];
+        const dx = r[0] - g[0], dy = r[1] - g[1], d = Math.hypot(dx, dy);
+        if (d >= PAIR_GAP || d < 1e-6) return;
+        // As one side fades out past dead ahead, the other slides back to the lantern.
+        const both = clamp((2 * Math.min(G.I, R.I)) / Math.max(G.I, R.I), 0, 1);
+        const add = ((PAIR_GAP - d) * both) / (2 * d);
+        spots[i] = [g[0] - dx * add, g[1] - dy * add];
+        spots[j] = [r[0] + dx * add, r[1] + dy * add];
+      });
+    }
+
     // 0 when light i has a neighbor within 12 px on screen, 1 when the nearest is 30 px off or more.
-    // Lights less than 2 px apart share one lantern (a tricolor) and don't count.
+    // Lights less than 2 px apart share one lantern (a tricolor changing sectors) and don't count.
     elbowRoom(spots, i) {
       let near = Infinity;
       spots.forEach((p, j) => {
