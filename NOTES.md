@@ -1,7 +1,7 @@
 # Night Watch: the log
 
 For whoever takes the next watch, human or AI. `README.md` says what the game does. This says why
-it is the way it is, what has already been tried, and what is still open. Last updated Dec 28, 2026 (v2.12.3).
+it is the way it is, what has already been tried, and what is still open. Last updated Dec 29, 2026 (v2.12.4).
 
 ## The point of the game
 
@@ -115,6 +115,7 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 | Analytics sent one at a time, 1.2 s apart | Five at once hit GoatCounter's rate limit |
 | Copyright notice, no open-source license | David's choice |
 | A tug never hides her tow's lights | Real tugs do, but only at angles no round shows: for our 9 m tug and 14 m barge, about 1° to 2.5° off the bow on the long tow and 2° to 6° on the short one. Rounds are dead ahead, where the barge's sidelights show outside the tug, or at least 16° off. Revisit if a round ever uses those angles, or if a barge gets as narrow as her tug |
+| A towed barge's sidelights are dimmer than her tug's | A teaching choice more than physics. The game took Rule 22's minimum ranges as actual brightness, so the 60 m barge (3 miles) outshone her 25 m tug (2 miles) at long range, and David took both pairs for the tug's. The tug now carries 3-mile sidelights, which is legal because the ranges are minimums. The barge's are also cut to 70% (`TOW_DIM` in `vessels.js`): she is only about 270 m behind, so distance and haze alone would barely dim her. Spray and the tug's wake are the excuse. Her sternlight is unchanged |
 | No round codes for bug reports yet | Screenshots have been enough. Revisit with the daily challenge, which needs repeatable randomness anyway |
 
 ## Known rough edges
