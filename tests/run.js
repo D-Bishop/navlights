@@ -453,11 +453,11 @@ const headOnPairs = (page) => page.evaluate(() => {
   }
   return out;
 });
-for (const [name, width, height, moved] of [['desktop', 1280, 800, ['sail-tricolor']], ['phone', 390, 780, ['power-under12', 'sail-tricolor']]]) {
+for (const [name, width, height, moved] of [['desktop', 1280, 800, ['sail-tricolor']], ['phone', 390, 780, ['sail-tricolor']]]) {
   test(`head-on red and green never blend into white (${name})`, { width, height }, async (page) => {
     const pairs = await headOnPairs(page);
     assert.ok(pairs.length > 10);
-    for (const p of pairs) assert.ok(p.gap > 5.9 && p.greenOnLeft, `${p.id}: ${p.gap.toFixed(1)} px apart, green on the left: ${p.greenOnLeft}`);
+    for (const p of pairs) assert.ok(p.gap > 2.9 && p.greenOnLeft, `${p.id}: ${p.gap.toFixed(1)} px apart, green on the left: ${p.greenOnLeft}`);
     assert.deepStrictEqual(pairs.filter((p) => p.moved).map((p) => p.id), moved, 'only these should need spreading');
   });
 }

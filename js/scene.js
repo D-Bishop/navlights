@@ -19,7 +19,7 @@
   // a heavy sea's path fainter than a moderate one's.
   const seaGlint = (sc) => { const t = clamp((sc - 0.3) / 0.7, 0, 1); return 5 + 50 * t * t * (3 - 2 * t); };
 
-  const PAIR_GAP = 6; // smallest gap (px) between the red and green of one lantern; closer, they add up to white
+  const PAIR_GAP = 3; // smallest gap (px) between the red and green of one lantern; closer, they add up to white
 
   const AZ_MAX = 0.65;  // vessels appear within this many radians of dead ahead
   const PAN_W = 3;      // how briskly the view moves to a new vessel (higher is quicker)

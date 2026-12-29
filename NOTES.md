@@ -64,9 +64,10 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 9. **After an answer the moon brightens and the boat sits higher.** That is intentional. David likes it.
 10. **Red light plus green light makes white.** Head-on, a tricolor's red and green sit under a pixel apart, so they added up to
    a near-white dot that David took for her sternlight. `splitPairs` in `scene.js` now draws a red and green pair at least
-   `PAIR_GAP` (6 px) apart, each on its own side. This is a cheat: at that range the eye may well blur a real lantern's two colors, or
-   see them swap as she yaws. Being answerable wins here. It changed only the tricolor in the desktop windows tested (1280 and 1900 px wide), plus the small
-   powerboat's bow lantern on a phone. The reflection is left alone, so a head-on tricolor's is still a blend of both colors.
+   `PAIR_GAP` (3 px) apart, each on its own side, so she reads as one lantern with a green edge and a red edge. This is a cheat: at that
+   range the eye may well blur a real lantern's two colors, or see them swap as she yaws. 6 px came first and looked exaggerated to
+   David; at 2 px the middle is still white. Only the tricolor needs it, apart from the small powerboat's bow lantern far off on a phone.
+   The reflection is left alone, so a head-on tricolor's is still a blend of both colors.
 
 ### Open rendering questions
 
