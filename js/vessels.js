@@ -433,7 +433,7 @@
     {
       id: 'tow-short', answer: 'tow', level: 2,
       title: 'Towing astern, tow 200 m or less', rule: 'Rule 24(a), 24(e)',
-      shows: 'Two masthead lights in a vertical line, sidelights, a sternlight, and a yellow towing light directly above the sternlight. The vessel being towed shows sidelights and a sternlight.',
+      shows: 'Two masthead lights in a vertical line, sidelights, a sternlight, and a yellow towing light directly above the sternlight. The tow shows her own sidelights and sternlight, so from dead ahead you can see two pairs of sidelights: the tug’s, and a wider barge’s outside them.',
       making: true, speed: 2.5, dist: [1300, 1700],
       bodies: [
         { model: 'tug', z: 0, lights: [mh(0, 12.6, 3, 'Masthead light (lower)'), mh(0, 14.6, 3, 'Masthead light (upper)'), ...sides(3.6, 6, 4.5), stern(3.2, -12.4), towL(5.2, -12.4)] },
@@ -444,7 +444,7 @@
     {
       id: 'tow-long', answer: 'towLong', level: 2,
       title: 'Towing astern, tow longer than 200 m', rule: 'Rule 24(a), 24(e)',
-      shows: 'Three masthead lights in a vertical line, sidelights, a sternlight and a yellow towing light above it. Tow length is measured from the tug’s stern to the after end of the tow. The tow shows sidelights and a sternlight.',
+      shows: 'Three masthead lights in a vertical line, sidelights, a sternlight and a yellow towing light above it. Tow length is measured from the tug’s stern to the after end of the tow. The tow shows her own sidelights and sternlight, so from dead ahead you can see two pairs of sidelights: the tug’s, and a wider barge’s outside them.',
       making: true, speed: 2.5, dist: [1900, 2400],
       bodies: [
         { model: 'tug', z: 0, lights: [mh(0, 10.6, 3, 'Masthead light (lowest)'), mh(0, 12.6, 3, 'Masthead light (middle)'), mh(0, 14.6, 3, 'Masthead light (upper)'), ...sides(3.6, 6, 4.5), stern(3.2, -12.4), towL(5.2, -12.4)] },
