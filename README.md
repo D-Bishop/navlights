@@ -19,7 +19,7 @@ Either:
 | `+` / `−` or scroll | Zoom |
 | `G` | Light guide |
 
-The **Inland · Easy** chip (top right) switches between Inland and International rules, sets the
+The **International · Easy** chip (top right) switches between International and Inland rules, sets the
 difficulty, and resets your score. Score and settings are saved in your browser.
 
 **Difficulty:** *Easy*, *Medium* and *Hard* set everything at once, and a line underneath says what
@@ -183,3 +183,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 
 ## v2.12
 - Sharing the link now shows a picture from the game, a title and a short description, in apps that support link previews.
+
+## v2.12.1
+- New players start with the International rules instead of Inland. If you've played before, your choice is kept.

@@ -1,7 +1,7 @@
 # Night Watch: the log
 
 For whoever takes the next watch, human or AI. `README.md` says what the game does. This says why
-it is the way it is, what has already been tried, and what is still open. Last updated Dec 27, 2026 (v2.12).
+it is the way it is, what has already been tried, and what is still open. Last updated Dec 28, 2026 (v2.12.1).
 
 ## The point of the game
 
@@ -90,6 +90,7 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
 | No question count on the card | "Question 1 of 1" meant she wasn't making way, so it gave away boats at anchor before you looked |
 | Distance and points hold still for each vessel | A ticking distance showed she was moving, and which way. A real radar would show that, but this quiz is about lights |
 | New visitors start on Easy | Common boats, close, clear, half moon. Up to v2.8 they started at Mixed distance, moon 15%, sea 50%. A returning player's saved settings win |
+| New visitors start on International rules | David's choice, Dec 28. A returning player's saved rules win. Easy plays the same under both; they differ in pushing ahead (Medium up), and constrained by draft and law enforcement (Hard) |
 | Clear, Haze and Fog; no Thick | One less thing to choose. Fog went from 2.5 km to 1.5 km visibility to make up for it. Vessels are placed at 85% of the visibility, so thicker fog brings her closer but her lights look equally dim |
 | In Fog, Distance reads "Set by the fog" | Near, Mixed and Far all put her at 85% of the visibility, so the buttons did nothing and David kept being caught out. The labels stay short (David). |
 | Easy, Medium and Hard on top, separate controls in a drawer | Newcomers face one choice; David keeps every control. Any change becomes "My mix", which is remembered. `PRESETS` in `ui.js` holds the values; the moon and sea numbers are first guesses |
