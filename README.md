@@ -186,3 +186,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 
 ## v2.12.1
 - New players start with the International rules instead of Inland. If you've played before, your choice is kept.
+
+## v2.12.2
+- A tricolor lantern seen head-on now shows her red and green side by side. They used to blend into one white light, just like her sternlight.

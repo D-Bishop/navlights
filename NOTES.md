@@ -1,7 +1,7 @@
 # Night Watch: the log
 
 For whoever takes the next watch, human or AI. `README.md` says what the game does. This says why
-it is the way it is, what has already been tried, and what is still open. Last updated Dec 28, 2026 (v2.12.1).
+it is the way it is, what has already been tried, and what is still open. Last updated Dec 28, 2026 (v2.12.2).
 
 ## The point of the game
 
@@ -62,6 +62,12 @@ In the browser console, `window.__nightwatch` gives `{ scene, app }`.
    edge of the view, already lit. `PAN_W` sets how brisk the pan is: 5 (v2.7.3) felt too fast to David, so it is 3. Going from a near boat to a far one takes longest,
    because the view has to narrow as well as turn.
 9. **After an answer the moon brightens and the boat sits higher.** That is intentional. David likes it.
+10. **Red light plus green light makes white.** Head-on, a tricolor's red and green sit under a pixel apart, so they added up to
+   a near-white dot that David took for her sternlight. `splitPairs` in `scene.js` now draws a red and green pair at least
+   `PAIR_GAP` (3 px) apart, each on its own side, so she reads as one lantern with a green edge and a red edge. This is a cheat: at that
+   range the eye may well blur a real lantern's two colors, or see them swap as she yaws. 6 px came first and looked exaggerated to
+   David; at 2 px the middle is still white. Only the tricolor needs it, apart from the small powerboat's bow lantern far off on a phone.
+   The reflection is left alone, so a head-on tricolor's is still a blend of both colors.
 
 ### Open rendering questions
 

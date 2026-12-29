@@ -436,6 +436,32 @@ test('stacked lights stay separate in haze and fog, with a dark gap between them
   assert.deepStrictEqual(r, []);
 });
 
+// Where the head-on red and green are drawn, for every vessel that shows both.
+const headOnPairs = (page) => page.evaluate(() => {
+  const { scene } = window.__nightwatch, V = window.NW.Vessels, out = [];
+  for (const cfg of V.CONFIGS) {
+    scene.vessel = scene.old = null;
+    scene.show({ cfg, beta: 0, dist: (cfg.dist[0] + cfg.dist[1]) / 2 });
+    for (let i = 0; i < 60; i++) scene.update(0.05);
+    const lights = scene.collectLights(), was = lights.map((l) => scene.project(l.w)), now = was.slice();
+    scene.splitPairs(lights, now);
+    lights.forEach((l, i) => {
+      const r = i + 1;
+      if (l.k !== 'stbd' || !lights[r] || lights[r].k !== 'port') return;
+      out.push({ id: cfg.id, gap: Math.hypot(now[i][0] - now[r][0], now[i][1] - now[r][1]), greenOnLeft: now[i][0] < now[r][0], moved: now[i] !== was[i] });
+    });
+  }
+  return out;
+});
+for (const [name, width, height, moved] of [['desktop', 1280, 800, ['sail-tricolor']], ['phone', 390, 780, ['sail-tricolor']]]) {
+  test(`head-on red and green never blend into white (${name})`, { width, height }, async (page) => {
+    const pairs = await headOnPairs(page);
+    assert.ok(pairs.length > 10);
+    for (const p of pairs) assert.ok(p.gap > 2.9 && p.greenOnLeft, `${p.id}: ${p.gap.toFixed(1)} px apart, green on the left: ${p.greenOnLeft}`);
+    assert.deepStrictEqual(pairs.filter((p) => p.moved).map((p) => p.id), moved, 'only these should need spreading');
+  });
+}
+
 test('left running 20 minutes: hull stays on the water, boat keeps her distance', { settings: { sea: 50 } }, async (page) => {
   const r = await page.evaluate(() => {
     const { scene, app } = window.__nightwatch;
