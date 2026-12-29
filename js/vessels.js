@@ -234,6 +234,11 @@
   // ---------------------------------------------------------------- light helpers
   const mh = (x, y, z, role) => ({ k: 'masthead', p: [x, y, z], role });
   const sides = (hx, y, z) => [{ k: 'stbd', p: [hx, y, z] }, { k: 'port', p: [-hx, y, z] }];
+  // A tug and the barge astern of her. By Rule 22's minimums the longer barge's sidelights would outshine the tug's
+  // and look nearer. So the tug carries 3-mile sidelights too, and the barge's are dimmed to look farther off.
+  const TOW_DIM = 0.7;
+  const tugSides = () => sides(3.6, 6, 4.5).map((l) => ({ ...l, nm: 3 }));
+  const towSides = () => sides(6.8, 3.7, 28.5).map((l) => ({ ...l, dim: TOW_DIM }));
   const stern = (y, z) => ({ k: 'stern', p: [0, y, z] });
   const towL = (y, z) => ({ k: 'towing', p: [0, y, z] });
   const ar = (c, x, y, z, role) => ({ k: 'allround', c, p: [x, y, z], role });
@@ -436,8 +441,8 @@
       shows: 'Two masthead lights in a vertical line, sidelights, a sternlight, and a yellow towing light directly above the sternlight. The tow shows her own sidelights and sternlight, so from dead ahead you can see two pairs of sidelights: the tug’s, and a wider barge’s outside them.',
       making: true, speed: 2.5, dist: [1300, 1700],
       bodies: [
-        { model: 'tug', z: 0, lights: [mh(0, 12.6, 3, 'Masthead light (lower)'), mh(0, 14.6, 3, 'Masthead light (upper)'), ...sides(3.6, 6, 4.5), stern(3.2, -12.4), towL(5.2, -12.4)] },
-        { model: 'barge', z: -132.5, tow: true, lights: [...sides(6.8, 3.7, 28.5), stern(3.4, -30)] },
+        { model: 'tug', z: 0, lights: [mh(0, 12.6, 3, 'Masthead light (lower)'), mh(0, 14.6, 3, 'Masthead light (upper)'), ...tugSides(), stern(3.2, -12.4), towL(5.2, -12.4)] },
+        { model: 'barge', z: -132.5, tow: true, lights: [...towSides(), stern(3.4, -30)] },
       ],
       towLine: true,
     },
@@ -447,8 +452,8 @@
       shows: 'Three masthead lights in a vertical line, sidelights, a sternlight and a yellow towing light above it. Tow length is measured from the tug’s stern to the after end of the tow. The tow shows her own sidelights and sternlight, so from dead ahead you can see two pairs of sidelights: the tug’s, and a wider barge’s outside them.',
       making: true, speed: 2.5, dist: [1900, 2400],
       bodies: [
-        { model: 'tug', z: 0, lights: [mh(0, 10.6, 3, 'Masthead light (lowest)'), mh(0, 12.6, 3, 'Masthead light (middle)'), mh(0, 14.6, 3, 'Masthead light (upper)'), ...sides(3.6, 6, 4.5), stern(3.2, -12.4), towL(5.2, -12.4)] },
-        { model: 'barge', z: -272.5, tow: true, lights: [...sides(6.8, 3.7, 28.5), stern(3.4, -30)] },
+        { model: 'tug', z: 0, lights: [mh(0, 10.6, 3, 'Masthead light (lowest)'), mh(0, 12.6, 3, 'Masthead light (middle)'), mh(0, 14.6, 3, 'Masthead light (upper)'), ...tugSides(), stern(3.2, -12.4), towL(5.2, -12.4)] },
+        { model: 'barge', z: -272.5, tow: true, lights: [...towSides(), stern(3.4, -30)] },
       ],
       towLine: true,
     },
@@ -645,7 +650,8 @@
   }
   // Typical detection range as a multiple of the rated minimum; past that, lights fade fast.
   const RANGE_REACH = 2.5;
-  const rangeFactor = (d, l, len) => 1 / (1 + Math.pow(d / (ratedNm(l, len) * 1852 * RANGE_REACH), 4));
+  // Rule 22 sets minimums, so a light may carry farther than its vessel's length asks for (l.nm).
+  const rangeFactor = (d, l, len) => 1 / (1 + Math.pow(d / ((l.nm || ratedNm(l, len)) * 1852 * RANGE_REACH), 4));
 
   const lenCache = {};
   function bodyLength(def) {
@@ -667,7 +673,8 @@
   }
 
   // How bright a light looks from d meters off, 0 to 1: rated range, then haze or fog (fogK = 1 / visibility in meters).
-  const brightness = (d, l, len, fogK) => rangeFactor(d, l, len) * Math.exp(-1.2 * d * fogK);
+  // l.dim (0 to 1) makes one light fainter at every distance.
+  const brightness = (d, l, len, fogK) => (l.dim || 1) * rangeFactor(d, l, len) * Math.exp(-1.2 * d * fogK);
   // Below about this brightness you can still find a light, but not tell red from green from white.
   // (0.19 is also the most that lets a small boat's 1 nm sidelights carry past your horizon in clear air.)
   const READABLE = 0.19;

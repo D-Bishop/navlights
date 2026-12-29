@@ -192,3 +192,6 @@ Plain HTML/CSS/JS, no build step, no dependencies.
 
 ## v2.12.3
 - The feedback for a vessel towing astern now explains why you can see two pairs of sidelights from dead ahead: one is the tug's, the other the barge's.
+
+## v2.12.4
+- A towed barge's sidelights are now dimmer than her tug's, so they look like they belong to a vessel farther off.

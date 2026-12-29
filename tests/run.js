@@ -380,6 +380,20 @@ test('every light on show is bright enough to read, in every fog and distance se
   assert.deepStrictEqual(r, []);
 });
 
+test('a towed barge\'s sidelights are dimmer than her tug\'s, in every fog, near and far', {}, async (page) => {
+  const wrong = await page.evaluate(() => {
+    const V = window.NW.Vessels, out = [];
+    for (const id of ['tow-short', 'tow-long']) {
+      const [tug, barge] = V.CONFIGS.find((c) => c.id === id).bodies;
+      for (const [fog, vis] of Object.entries(window.NW.FOG_VIS)) for (const d of [400, 1500, 5000, 8500, 13300]) {
+        const I = (b, k) => V.brightness(d - b.z, b.lights.find((l) => l.k === k), V.bodyLength(b), 1 / vis);
+        for (const k of ['stbd', 'port']) if (I(barge, k) > 0.8 * I(tug, k)) out.push(`${id} ${fog} ${d} m ${k}`);
+      }
+    }
+    return out;
+  });
+  assert.deepStrictEqual(wrong, []);
+});
 test('a new vessel starts out of sight and comes into view within a second or two', { settings: { sea: 5 } }, async (page) => {
   const r = await page.evaluate(() => {
     const { scene, app: a } = window.__nightwatch, bad = [], times = [];
